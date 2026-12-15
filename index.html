@@ -2,514 +2,934 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>For Mahima</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>For Mahiii</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  html, body { background: #000; margin: 0; overscroll-behavior-y: none; }
-  body { font-family: 'Nunito', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  .script { font-family: 'Dancing Script', 'Segoe Script', 'Bradley Hand', cursive; }
-  .gold-text { background: linear-gradient(100deg, #ffd23a 10%, #ffb300 45%, #ff8fb3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .g { color: #ffc21a; } .p { color: #ff8fb3; }
-  .soft { text-shadow: 0 2px 16px rgba(0,0,0,.95); }
-  .card-wrap { perspective: 800px; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-  .bob { animation: bob 1.8s ease-in-out infinite; }
+  :root{
+    --bg:#05060b; --gold:#f6b93b; --gold2:#ffd86b; --ink:#f4ecd8; --mut:#9d957f;
+    --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+    --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --hx:50vw; --hy:30vh;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg)}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+
+  /* sky layers: night is the base, dawn fades in as the film goes on */
+  #sky,#dawn,#rays{position:fixed;pointer-events:none}
+  #sky{inset:0;background:linear-gradient(#070817,#05060b 60%,#04120a)}
+  #dawn{inset:0;opacity:0;
+    background:
+      radial-gradient(60% 40% at var(--hx) var(--hy), rgba(255,170,50,.34), transparent 72%),
+      linear-gradient(to top, rgba(150,60,20,.42), rgba(60,20,40,.0) 62%),
+      linear-gradient(#1a1030, rgba(26,16,48,0) 55%)}
+  #rays{left:var(--hx);top:var(--hy);width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:0;mix-blend-mode:screen;
+    background:repeating-conic-gradient(from 0deg, rgba(255,205,100,.20) 0 2.2deg, transparent 2.2deg 9deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0, rgba(0,0,0,.55) 18%, transparent 48%);mask-image:radial-gradient(circle, #000 0, rgba(0,0,0,.55) 18%, transparent 48%);
+    animation:spin 160s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+
+  .hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;font-family:var(--mono);pointer-events:none;line-height:1.15;z-index:3;opacity:.9}
+  .hud small{display:block;text-transform:uppercase;font-size:9px;letter-spacing:.2em;color:var(--mut);margin-top:10px}
+  .hud small:first-child{margin-top:0}
+  .hud b{display:block;font-weight:500;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .hud i{font-style:normal;font-size:11px;color:var(--mut);margin-left:4px}
+
+  #top{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  #mute{width:40px;height:40px;border-radius:50%;border:1px solid rgba(246,185,59,.3);background:rgba(255,255,255,.06);color:var(--ink);display:grid;place-items:center;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tick{text-align:right;pointer-events:none;transition:opacity .35s ease;text-shadow:0 2px 14px #000,0 0 6px #000;max-width:62vw}
+  #tick.off{opacity:0}
+  #tl{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+  #tt{font-family:var(--serif);font-style:italic;font-weight:600;font-size:17px;color:var(--gold2);margin-top:2px;line-height:1.15}
+
+  #bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#f6b93b,#ffe08a);z-index:9;opacity:.85}
+
+  /* captions */
+  #cap{position:fixed;left:0;right:0;bottom:0;z-index:5;pointer-events:none;
+    padding:70px 22px max(26px,env(safe-area-inset-bottom));text-align:center;
+    background:linear-gradient(to top,rgba(5,6,11,.92) 55%,rgba(5,6,11,0))}
+  #ctag{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);min-height:1.2em;margin-bottom:8px;transition:opacity .6s ease}
+  #ctext{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(23px,6.2vw,30px);line-height:1.3;max-width:560px;margin:0 auto;
+    min-height:3.9em;display:flex;align-items:flex-start;justify-content:center;transition:opacity .7s ease}
+  #cap.off #ctext,#cap.off #ctag{opacity:0}
+  #ctext.big{font-weight:600;font-size:clamp(30px,8.4vw,42px);
+    background:linear-gradient(180deg,#fff3c4,#f6b93b 70%,#e08a12);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  #fsign{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:6px;opacity:0;transition:opacity 1.6s ease}
+  #fsign.on{opacity:1}
+  .fbtns{display:flex;gap:10px;justify-content:center;margin-top:16px;opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+  .fbtns.on{opacity:1;pointer-events:auto}
+  .fb{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(246,185,59,.4);background:rgba(255,255,255,.06);color:var(--ink);
+    font:500 14px var(--sans);padding:12px 18px;border-radius:999px;cursor:pointer}
+  .fb.pri{background:var(--gold);border-color:var(--gold);color:#1a1100}
+  .fb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+  /* intro */
+  #intro{position:fixed;inset:0;z-index:12;display:grid;place-items:center;text-align:center;padding:30px;
+    background:radial-gradient(70% 50% at 50% 40%, rgba(40,28,10,.55), rgba(5,6,11,.9));transition:opacity 1.6s ease}
+  #intro.gone{opacity:0;pointer-events:none}
+  #intro .k{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+  #intro h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(40px,12vw,64px);line-height:1.05;margin:16px 0 12px;
+    background:linear-gradient(180deg,#fff3c4,#f6b93b 75%,#e08a12);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  #intro p{color:var(--mut);font-size:14px;max-width:300px;margin:0 auto 26px;line-height:1.5}
+  #begin{font:500 16px var(--sans);background:var(--gold);color:#1a1100;border:0;border-radius:999px;padding:15px 34px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+  #begin svg{width:18px;height:18px;fill:currentColor}
+  #err{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;padding:32px;font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.35;background:var(--bg)}
+  #note{position:fixed;left:0;right:0;top:0;height:var(--vvh,100%);z-index:15;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(3,4,8,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #note.on{display:flex}
+  #note .sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:#0c0d14;border:1px solid rgba(246,185,59,.25);border-bottom:0;border-radius:22px 22px 0 0;
+    padding:20px 18px max(18px,env(safe-area-inset-bottom));animation:up .45s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  #note .k{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+  #note h2{font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;margin:6px 0 12px;color:var(--ink)}
+  #ta{width:100%;min-height:110px;resize:none;background:rgba(255,255,255,.05);border:1px solid rgba(246,185,59,.28);border-radius:14px;color:var(--ink);
+    font:400 17px/1.45 var(--sans);padding:12px 14px;outline:0}
+  #ta:focus{border-color:rgba(246,185,59,.7)}
+  #note .lab{font-size:12px;color:var(--mut);margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+  #note .lab button{background:none;border:0;color:var(--gold);font:500 12px var(--sans);cursor:pointer}
+  #ideas{display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .idea{border-left:2px solid rgba(246,185,59,.5);padding:2px 0 2px 12px;font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.3;color:var(--ink);opacity:.9;transition:opacity .3s ease}
+  .idea.q{color:var(--gold2)}
+  #ideas.fade .idea{opacity:0}
+  #cnt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut);text-align:right;margin-top:6px}
+  .chip{border:1px solid rgba(246,185,59,.3);background:rgba(255,255,255,.05);color:var(--ink);font:400 13px/1.3 var(--sans);padding:8px 12px;border-radius:999px;cursor:pointer;text-align:left}
+  .chip:active{background:rgba(246,185,59,.2)}
+  #note .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  #note .acts .fb{flex:1;justify-content:center;white-space:nowrap}
+  #nhint{font-size:12px;color:var(--mut);text-align:center;margin-top:10px;min-height:1.3em}
+  #nclose{float:right;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  #nclose svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  #veil{position:fixed;inset:0;background:#05060b;opacity:0;pointer-events:none;z-index:8}
+  #cue{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
+    font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  #cue.on{opacity:1}
+  
+  #cue svg{display:block;margin:4px auto 0;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}
+  #spacer{height:100vh}
+  #after{height:700vh}
+  /* bouquet captions live at the top, the bouquet fills the lower part */
+  #bq{position:fixed;left:0;right:0;top:0;z-index:6;pointer-events:none;opacity:0;padding:max(26px,env(safe-area-inset-top)) 24px 60px;text-align:center;
+    background:linear-gradient(to bottom,rgba(5,6,11,.9) 50%,rgba(5,6,11,0))}
+  #bqtag{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);min-height:1.2em;margin-bottom:8px;transition:opacity .6s ease}
+  #bqt{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(23px,6.2vw,31px);line-height:1.28;max-width:560px;margin:0 auto;min-height:3.9em;transition:opacity .7s ease}
+  #bq.off #bqt,#bq.off #bqtag{opacity:0}
+  #bqt.big{font-weight:600;font-size:clamp(30px,8.4vw,42px);background:linear-gradient(180deg,#fff3c4,#f6b93b 70%,#e08a12);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  #bqend{position:fixed;left:0;right:0;bottom:0;z-index:7;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease;
+    padding:60px 20px max(22px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(5,6,11,.92) 55%,rgba(5,6,11,0))}
+  #bqend.on{opacity:1}
+  #bqend.on .fbtns{opacity:1;pointer-events:auto}
+  #bqend .sg{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+  #bqprog{position:fixed;right:10px;top:50%;width:2px;height:90px;margin-top:-45px;background:rgba(255,255,255,.12);z-index:7;opacity:0;border-radius:2px;overflow:hidden}
+  #bqprog i{display:block;width:100%;height:0;background:var(--gold)}
+  @media (prefers-reduced-motion:reduce){ #rays{animation:none} #cue svg{animation:none} }
 </style>
 </head>
-<body class="bg-black text-white select-none">
+<body>
+<div id="sky"></div><div id="dawn"></div><div id="rays"></div>
+<canvas id="c"></canvas>
+<div id="bar"></div>
 
-<!-- fixed bouquet (hero + spin sections) -->
-<canvas id="bq" style="position:fixed;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<div class="hud" aria-hidden="true">
+  <small>sentences</small><b><span id="hs">0</span><i>/ <span id="ht">0</span></i></b>
+  <small>languages</small><b><span id="hl">0</span><i>/ <span id="hn">0</span></i></b>
+</div>
 
-<main class="relative z-10">
+<div id="top">
+  <button id="mute" aria-label="Sound on or off">
+    <svg viewBox="0 0 24 24" id="ico-on"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+    <svg viewBox="0 0 24 24" id="ico-off" style="display:none"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+  </button>
+  <div id="tick" class="off" aria-hidden="true"><div id="tl"></div><div id="tt" dir="auto"></div></div>
+</div>
 
-  <!-- HERO -->
-  <section id="hero" class="relative h-[100svh]">
-    <div id="title" class="absolute inset-x-0 top-0 text-center px-6" style="padding-top:max(2.2rem, env(safe-area-inset-top))">
-      <p class="text-[11px] tracking-[0.5em] uppercase text-white/50 soft">for</p>
-      <h1 class="script gold-text text-6xl sm:text-8xl font-bold leading-[1.05] pb-2 soft">Mahima</h1>
-      <p class="text-sm sm:text-base text-white/60 soft">a bouquet that will never wilt</p>
+<div id="cap" class="off">
+  <div id="ctag"></div>
+  <div id="ctext"></div>
+  <p id="fsign">Forever yours, Abhinav</p>
+  <div class="fbtns" id="fbtns">
+    <button class="fb pri" id="share"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span id="sharelbl">Reply to Abhinav</span></button>
+    <button class="fb" id="again"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Watch again</button>
+  </div>
+</div>
+
+<div id="veil"></div>
+<div id="bq" class="off"><div id="bqtag"></div><div id="bqt"></div></div>
+<div id="bqprog"><i id="bqpi"></i></div>
+<div id="bqend">
+  <p class="sg">Yours, Abhinav</p>
+  <div class="fbtns">
+    <button class="fb pri" id="share2"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span id="sharelbl2">Reply to Abhinav</span></button>
+    <button class="fb" id="again2"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Watch again</button>
+  </div>
+</div>
+<div id="note">
+  <div class="sheet">
+    <button id="nclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <div class="k">A note for Abhinav</div>
+    <h2>Write to him</h2>
+    <textarea id="ta" placeholder="Type it in your own words. He will read every word." aria-label="Your note to Abhinav"></textarea>
+    <div id="cnt"><span id="cn">0</span> / 30 letters at least</div>
+    <div class="lab"><span>Stuck? Just a little spark. Say it your way.</span><button id="nmore">Other ideas</button></div>
+    <div id="ideas"></div>
+    <div class="acts">
+      <button class="fb pri" id="nsend"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Send to Abhinav</button>
+      <button class="fb" id="nfile"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Send as .txt</button>
     </div>
-    <div id="hint" class="absolute bottom-6 inset-x-0 flex flex-col items-center gap-1 text-[10px] tracking-[0.35em] uppercase text-white/45">
-      <span>scroll</span>
-      <svg class="bob" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
-  </section>
+    <p id="nhint"></p>
+  </div>
+</div>
+<div id="intro">
+  <div>
+    <div class="k">A small film, for Mahiii</div>
+    <h1>Sit back.<br>Just watch.</h1>
+    <p>Headphones on if you can. Nothing to type, nothing to do. Just watch it grow.</p>
+    <button id="begin"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>Begin</button>
+  </div>
+</div>
+<div id="err">The sunflower did not load, Mahiii.<br>Please check the internet and refresh.</div>
 
-  <!-- SPIN: bouquet rotates, captions appear -->
-  <section id="spin" class="relative h-[420svh]">
-    <div class="sticky top-0 h-[100svh]">
-      <div class="absolute inset-x-0 bottom-0 h-[38svh] flex items-start justify-center">
-        <p class="scap absolute top-[3svh] px-8 max-w-md text-center text-xl sm:text-2xl font-semibold leading-snug soft opacity-0">This bouquet will never wilt, <span class="p">Mahima</span>. I built it out of code, and out of how I feel about you.</p>
-        <p class="scap absolute top-[3svh] px-8 max-w-md text-center text-xl sm:text-2xl font-semibold leading-snug soft opacity-0">Sunflowers always turn toward the <span class="g">light</span>. I turn toward you.</p>
-        <p class="scap absolute top-[3svh] px-8 max-w-md text-center text-xl sm:text-2xl font-semibold leading-snug soft opacity-0"><span class="g">Sunflowers</span> for your smile, <span class="p">roses</span> for the way you make me feel, lavender for the calm you bring.</p>
-        <p class="scap absolute top-[3svh] px-8 max-w-md text-center text-xl sm:text-2xl font-semibold leading-snug soft opacity-0">All of it is for you, because you deserve to be <span class="g">celebrated</span>. Keep scrolling, there is more.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- NAME IN SUNFLOWERS -->
-  <section id="name" class="relative h-[420svh] bg-black">
-    <div class="sticky top-0 h-[100svh] overflow-hidden">
-      <div class="absolute inset-0" style="background:radial-gradient(60% 40% at 50% 50%, rgba(255,179,0,.10), transparent 70%)"></div>
-      <canvas id="nm" class="absolute inset-0 w-full h-full"></canvas>
-      <p id="nIntro" class="absolute top-0 inset-x-0 text-center px-8 text-lg sm:text-2xl font-semibold text-white/85 opacity-0" style="padding-top:max(3rem, env(safe-area-inset-top))">There is a name that feels like <span class="g">sunshine</span> to me...</p>
-      <p id="nOutro" class="absolute bottom-0 inset-x-0 text-center px-8 text-lg sm:text-2xl font-semibold text-white/85 opacity-0" style="padding-bottom:max(3.5rem, env(safe-area-inset-bottom))">Wherever you go, you carry <span class="g">light</span> with you.</p>
-    </div>
-  </section>
-
-  <!-- MESSAGE CARDS -->
-  <section id="cards" class="bg-black"></section>
-
-  <!-- FINALE -->
-  <section id="finale" class="relative min-h-[100svh] bg-black flex flex-col items-center justify-center text-center px-8 overflow-hidden">
-    <img id="fImg" alt="" class="w-24 h-24 mb-6" />
-    <h2 class="script gold-text text-5xl sm:text-7xl font-bold leading-tight pb-2">I love you, Mahiii</h2>
-    <p class="mt-4 text-white/70 text-lg max-w-sm">You are <span class="g">loved</span>. You are <span class="g">chosen</span>. You are <span class="g">enough</span>, exactly as you are.</p>
-    <p class="script mt-8 text-3xl text-white/90">Always yours, Abhinav</p>
-    <p class="mt-12 text-[11px] tracking-[0.35em] uppercase text-white/40">tap anywhere for flowers</p>
-  </section>
-
-</main>
-<div id="burst" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
-
-<script>
-gsap.registerPlugin(ScrollTrigger);
-
-/* =============== helpers =============== */
-let seed = 11;
-const rand = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const R = (a, b) => b === undefined ? rand() * a : a + rand() * (b - a);
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const basis = n => { let a = cross(n, [0, 1, 0]); if (Math.hypot(...a) < 0.01) a = cross(n, [1, 0, 0]); a = norm(a); return [a, cross(n, a)]; };
-
-/* =============== sunflower sprite (for name + decorations) =============== */
-function makeSprite(pal) {
-  const s = 220, c = document.createElement('canvas'); c.width = c.height = s;
-  const g = c.getContext('2d'); g.translate(s / 2, s / 2);
-  const layers = [{ n: 18, len: 102, w: 22, rot: 0, c: pal[0] }, { n: 18, len: 92, w: 21, rot: Math.PI / 18, c: pal[1] }];
-  layers.forEach(L => {
-    for (let i = 0; i < L.n; i++) {
-      g.save(); g.rotate(L.rot + i * Math.PI * 2 / L.n);
-      const gr = g.createLinearGradient(0, 20, 0, L.len); gr.addColorStop(0, L.c[0]); gr.addColorStop(1, L.c[1]);
-      g.fillStyle = gr; g.strokeStyle = 'rgba(180,90,0,.45)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(0, 20); g.quadraticCurveTo(L.w, L.len * 0.5, 0, L.len); g.quadraticCurveTo(-L.w, L.len * 0.5, 0, 20); g.fill(); g.stroke();
-      g.restore();
-    }
-  });
-  const rg = g.createRadialGradient(0, 0, 4, 0, 0, 46); rg.addColorStop(0, '#2a150a'); rg.addColorStop(1, '#5a3417');
-  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.fill();
-  g.strokeStyle = 'rgba(200,138,26,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 45, 0, 7); g.stroke();
-  for (let k = 0; k < 140; k++) {
-    const r = 42 * Math.sqrt(k / 140), a = k * 2.39996;
-    g.fillStyle = k % 3 ? '#8b5a2b' : '#c88a1a';
-    g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 2, 0, 7); g.fill();
-  }
-  return c;
-}
-const SPR = [
-  makeSprite([['#e89a00', '#ffc21a'], ['#ffb300', '#ffd84a']]),
-  makeSprite([['#f08a00', '#ffb020'], ['#ffa000', '#ffc83a']]),
-  makeSprite([['#f2a800', '#ffd84a'], ['#ffc21a', '#ffe680']])
+<script type="module">
+const PHRASES = [
+ ['English','I love you'],['Hindi','मुझे तुमसे प्यार है'],['Hinglish','Mujhe tumse pyaar hai'],['Maithili','हम अहाँ सँ प्रेम करैत छी'],
+ ['Bhojpuri','हम तोहसे प्यार करेनी'],['Bengali','আমি তোমাকে ভালোবাসি'],['Telugu','నేను నిన్ను ప్రేమిస్తున్నాను'],
+ ['Tamil','நான் உன்னை காதலிக்கிறேன்'],['Kannada','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ'],['Malayalam','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു'],
+ ['Marathi','मी तुझ्यावर प्रेम करतो'],['Gujarati','હું તને પ્રેમ કરું છું'],['Punjabi','ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ'],
+ ['Urdu','میں تم سے محبت کرتا ہوں'],['Sindhi','مان توکي پيار ڪريان ٿو'],['Nepali','म तिमीलाई माया गर्छु'],['Odia','ମୁଁ ତୁମକୁ ଭଲ ପାଏ'],
+ ['Assamese','মই তোমাক ভাল পাওঁ'],['Konkani','हांव तुका मोग करता'],['Sanskrit','अहं त्वां प्रेम करोमि'],['Sinhala','මම ඔබට ආදරෙයි'],
+ ['Spanish','Te quiero'],['French',"Je t'aime"],['Italian','Ti amo'],['Portuguese','Eu te amo'],['German','Ich liebe dich'],
+ ['Dutch','Ik hou van jou'],['Swedish','Jag älskar dig'],['Norwegian','Jeg elsker deg'],['Danish','Jeg elsker dig'],
+ ['Finnish','Minä rakastan sinua'],['Icelandic','Ég elska þig'],['Polish','Kocham cię'],['Czech','Miluji tě'],['Slovak','Ľúbim ťa'],
+ ['Hungarian','Szeretlek'],['Romanian','Te iubesc'],['Bulgarian','Обичам те'],['Serbian','Волим те'],['Croatian','Volim te'],
+ ['Slovenian','Ljubim te'],['Macedonian','Те сакам'],['Russian','Я тебя люблю'],['Ukrainian','Я тебе кохаю'],['Belarusian','Я цябе кахаю'],
+ ['Greek',"Σ' αγαπώ"],['Turkish','Seni seviyorum'],['Azerbaijani','Səni sevirəm'],['Georgian','მიყვარხარ'],['Armenian','Ես քեզ սիրում եմ'],
+ ['Hebrew','אני אוהב אותך'],['Arabic','أحبك'],['Persian','دوستت دارم'],['Kurdish','Ez te hez dikim'],['Uzbek','Seni sevaman'],
+ ['Kazakh','Мен сені сүйемін'],['Kyrgyz','Мен сени сүйөм'],['Tajik','Ман туро дӯст медорам'],['Turkmen','Men seni söýýärin'],
+ ['Tatar','Мин сине яратам'],['Mongolian','Би чамд хайртай'],['Chinese','我爱你'],['Japanese','愛してる'],['Korean','사랑해'],
+ ['Thai','ฉันรักเธอ'],['Vietnamese','Anh yêu em'],['Lao','ຂ້ອຍຮັກເຈົ້າ'],['Khmer','ខ្ញុំស្រឡាញ់អ្នក'],['Burmese','ချစ်တယ်'],
+ ['Indonesian','Aku cinta kamu'],['Malay','Saya cintakan awak'],['Filipino','Mahal kita'],['Cebuano','Gihigugma ko ikaw'],
+ ['Javanese','Aku tresna sampeyan'],['Sundanese','Abdi bogoh ka anjeun'],['Hmong','Kuv hlub koj'],['Swahili','Nakupenda'],
+ ['Zulu','Ngiyakuthanda'],['Xhosa','Ndiyakuthanda'],['Afrikaans','Ek is lief vir jou'],['Yoruba','Mo nifẹ rẹ'],['Hausa','Ina son ka'],
+ ['Amharic','እወድሃለሁ'],['Somali','Waan ku jeclahay'],['Shona','Ndinokuda'],['Chichewa','Ndimakukonda'],['Kinyarwanda','Ndagukunda'],
+ ['Lingala','Nalingi yo'],['Tswana','Ke a go rata'],['Sesotho','Kea o rata'],['Malagasy','Tiako ianao'],['Wolof','Dama la nob'],
+ ['Maori','Aroha ahau ki a koe'],['Hawaiian','Aloha au iā ʻoe'],['Samoan','Ou te alofa ia te oe'],['Tongan',"ʻOku ou ʻofa ʻiate koe"],
+ ['Fijian','Au domoni iko'],['Catalan',"T'estimo"],['Galician','Quérote'],['Basque','Maite zaitut'],['Welsh',"Dwi'n dy garu di"],
+ ['Irish','Tá grá agam duit'],['Scottish Gaelic','Tha gaol agam ort'],['Breton',"Karout a ran ac'hanout"],['Luxembourgish','Ech hunn dech gär'],
+ ['Maltese','Inħobbok'],['Albanian','Të dua'],['Latvian','Es tevi mīlu'],['Lithuanian','Aš tave myliu'],['Estonian','Ma armastan sind'],
+ ['Latin','Te amo'],['Esperanto','Mi amas vin'],['Haitian Creole','Mwen renmen w'],['Quechua','Munakuyki'],['Guarani','Rohayhu'],
+ ['Yiddish','איך האב דיך ליב']
 ];
-const SPR_URL = SPR.map(s => s.toDataURL());
+const NL = PHRASES.length;
+const $ = id => document.getElementById(id);
+const fail = () => { $('err').style.display = 'grid'; };
 
-/* =============== bouquet point cloud =============== */
-const P = [], seedIdx = [];
-function put(p, c, s = 2, strand = 0) {
-  const j = R(-14, 14);
-  P.push([p[0], p[1], p[2], clamp(c[0] + j, 0, 255), clamp(c[1] + j, 0, 255), clamp(c[2] + j, 0, 255), s]);
-  if (strand && rand() < strand) seedIdx.push(P.length - 1);
-}
+let THREE;
+try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+catch (e) { console.error(e); fail(); }
+if (THREE) { try { start(THREE); } catch (e) { console.error(e); fail(); } }
 
-function petal(c, n, dir, L, W, th0, curl, o) {
-  const side = cross(n, dir), N = 30, ds = L / N, path = [];
-  let p = c.slice();
-  for (let i = 0; i <= N; i++) {
-    path.push(p);
-    const th = th0 - curl * (i / N);
-    p = add(p, add(mul(dir, Math.cos(th) * ds), mul(n, Math.sin(th) * ds)));
-  }
-  for (let k = 0; k < o.count; k++) {
-    const t = rand(), s = R(-1, 1);
-    const i = Math.min(N - 1, Math.floor(t * N)), f = t * N - i;
-    const q = mix(path[i], path[i + 1], f);
-    const w = W * (o.round ? Math.pow(Math.sin(Math.PI * Math.pow(t, 0.55)), 0.6) : Math.pow(Math.sin(Math.PI * Math.pow(t, 0.7)), 0.85));
-    const as = Math.abs(s);
-    let pos = add(q, mul(side, s * w));
-    pos = add(pos, mul(n, -0.15 * w * as + 0.02 * Math.sin(t * 14 + o.ph) * as));
-    put(pos, o.col(t, s), 2, o.strand ?? 0.01);
-  }
-}
-function disc(c, n, Rd, count, colFn) {
-  const [a, b] = basis(n);
-  for (let k = 0; k < count; k++) {
-    const r = Rd * Math.sqrt(k / count), ang = k * 2.39996;
-    const pos = add(c, add(add(mul(a, Math.cos(ang) * r), mul(b, Math.sin(ang) * r)), mul(n, 0.05 * (1 - (r / Rd) ** 2))));
-    put(pos, colFn(r / Rd), 2, 0.004);
-  }
-}
+function start(THREE){
+  const canvas = $('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const FOV = 38;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
-function sunflower(c, nv, s) {
-  const n = norm(nv), [a, b] = basis(n), Rd = 0.3 * s, rot = R(0, 6);
-  disc(c, n, Rd, 1700, u => {
-    let col = mix(hex('#2a150a'), hex('#5a3417'), clamp(u * 1.4));
-    if (u > 0.8) col = mix(col, hex('#c88a1a'), (u - 0.8) * 4);
-    if (rand() < 0.12) col = mix(col, hex('#d9a032'), 0.7);
-    return col;
-  });
-  const colFn = (t, sv) => {
-    const as = Math.abs(sv);
-    let col = mix(hex('#ffae00'), hex('#ffdc3a'), t);
-    if (as < 0.1) col = mix(col, hex('#e07b00'), 0.5 * (1 - t));
-    if (as > 0.8) col = mix(col, hex('#fff08a'), 0.35);
-    return col;
+  /* ---------- text atlas ---------- */
+  const COLS = 4, ROWS = Math.ceil(NL / COLS), CW = 512, CH = 64;
+  function buildAtlas(){
+    const cv = document.createElement('canvas'); cv.width = COLS*CW; cv.height = ROWS*CH;
+    const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    const stack = 'system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Arabic","Noto Sans Hebrew","Noto Sans CJK SC",sans-serif';
+    const maxW = CW - 30;
+    PHRASES.forEach(([, t], i) => {
+      const cx = (i % COLS)*CW + CW/2, cy = Math.floor(i/COLS)*CH + CH/2 + 1;
+      g.font = `600 38px ${stack}`;
+      let s = t, guard = 0;
+      while (g.measureText(s + '  ·  ' + t).width <= maxW && guard++ < 4) s += '  ·  ' + t;
+      let w = g.measureText(s).width;
+      if (w > maxW) g.font = `600 ${Math.max(12, Math.floor(38*maxW/w))}px ${stack}`;
+      g.fillText(s, cx, cy);
+    });
+    const tex = new THREE.CanvasTexture(cv);
+    tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+  const atlas = buildAtlas();
+
+  /* ---------- shared uniforms + shader ---------- */
+  const U = {
+    uAtlas:{value:atlas}, uCols:{value:COLS}, uRows:{value:ROWS},
+    uTime:{value:0}, uWave:{value:2}, uGain:{value:1.0}, uRain:{value:0}, uFire:{value:0}
   };
-  [{ n: 21, th0: -0.05, L: 0.62, r: 0 }, { n: 21, th0: 0.2, L: 0.55, r: Math.PI / 21 }].forEach(ly => {
-    for (let i = 0; i < ly.n; i++) {
-      const phi = rot + ly.r + i * Math.PI * 2 / ly.n;
-      const dir = add(mul(a, Math.cos(phi)), mul(b, Math.sin(phi)));
-      petal(add(c, mul(dir, Rd * 0.85)), n, dir, ly.L * s * R(0.92, 1.05), 0.1 * s, ly.th0, 0.5, { count: 110, col: colFn, ph: R(0, 6) });
+  const VERT = `
+    attribute vec3 aPos; attribute vec4 aQuat; attribute vec2 aSize; attribute float aCell;
+    attribute vec3 aColor; attribute float aOrder; attribute float aKind; attribute float aSeed;
+    uniform float uGrow, uBloom, uTime, uWave, uRain, uFire;
+    varying vec2 vUv; varying float vCell; varying vec3 vCol;
+    vec3 qrot(vec4 q, vec3 v){ return v + 2.0*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
+    void main(){
+      vec3 c, ex, ey;
+      float g = smoothstep(aOrder, aOrder + 0.05, uGrow);
+      float dim = 1.0;
+      float pk = 1.0;
+      if (aKind < 0.5) {
+        c = aPos; ex = qrot(aQuat, vec3(1.,0.,0.)); ey = qrot(aQuat, vec3(0.,1.,0.));
+      } else if (aKind < 1.5) {
+        float phi = aPos.x, u = aPos.y, v = aPos.z;
+        float L = aQuat.x, W = aQuat.y, sd = aQuat.z, zo = aQuat.w;
+        float b = clamp((uBloom - sd*0.30)/0.70, 0., 1.);
+        b = b*b*(3.-2.*b);
+        float th0 = mix(0.12, 1.30, b) + (sd-.5)*.22*b;
+        float k = mix(-1.55, 0.40, b);
+        float thu = th0 + k*u;
+        float ir, iz;
+        if (abs(k) < 0.03) { float m = th0 + k*u*0.5; ir = u*sin(m); iz = u*cos(m); }
+        else { ir = (cos(th0) - cos(thu))/k; iz = (sin(thu) - sin(th0))/k; }
+        float rad = 0.78 + L*ir;
+        float zz = zo + L*iz;
+        vec3 rh = vec3(cos(phi), sin(phi), 0.);
+        vec3 tg = vec3(-sin(phi), cos(phi), 0.);
+        float hw = W*2.26*sqrt(u)*pow(1.-u, .7)*mix(.55, 1., b);
+        c = rh*rad + vec3(0.,0.,zz) + tg*(v*hw);
+        c.z += 0.025*sin(uTime*1.3 + phi*3. + u*4.)*b*u;
+        ex = rh*sin(thu) + vec3(0.,0.,cos(thu));
+        ey = tg;
+      } else if (aKind < 2.5) {
+        float y = mod(aPos.y + 6.0 + uTime*(0.05 + 0.12*aSeed), 11.0) - 6.0;
+        c = vec3(aPos.x + sin(uTime*.4 + aSeed*20.)*.15, y, aPos.z);
+        ex = vec3(1.,0.,0.); ey = vec3(0.,1.,0.);
+        dim = 0.55;
+        g *= step(fract(aSeed*13.7), uFire);
+      } else {
+        float sp = 7.0 + 4.0*fract(aSeed*5.3);
+        float y = mod(aPos.y + 7.0 - uTime*sp, 14.0) - 7.0;
+        c = vec3(aPos.x, y, aPos.z);
+        ex = vec3(0.,-1.,0.); ey = vec3(1.,0.,0.);
+        g *= step(fract(aSeed*13.7), uRain);
+      }
+      vec2 sz = aSize * g;
+      vec3 wp = c + ex*position.x*sz.x + ey*position.y*sz.y;
+      float rr = length(c.xy);
+      float w = exp(-pow((rr - uWave*3.4)*1.7, 2.));
+      wp.z += w*0.14*step(aKind, 1.5);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(wp, 1.);
+      vUv = uv; vCell = aCell;
+      float tw = .82 + .18*sin(uTime*2.1 + aSeed*60.);
+      vCol = aColor * dim * tw * (1. + 1.7*w*step(aKind, 1.5));
+    }`;
+  const FRAG = `
+    uniform sampler2D uAtlas; uniform float uCols, uRows, uGain;
+    varying vec2 vUv; varying float vCell; varying vec3 vCol;
+    void main(){
+      float cell = floor(vCell + 0.5);
+      float col = mod(cell, uCols), row = floor(cell/uCols);
+      vec2 uv = vec2((col + vUv.x)/uCols, 1. - (row + 1. - vUv.y)/uRows);
+      float a = pow(texture2D(uAtlas, uv).a, 0.85);
+      gl_FragColor = vec4(vCol*uGain, a);
+    }`;
+  const makeMat = extra => new THREE.ShaderMaterial({
+    uniforms:Object.assign({}, U, extra),
+    transparent:true, depthWrite:false, depthTest:true, side:THREE.DoubleSide, blending:THREE.AdditiveBlending,
+    vertexShader:VERT, fragmentShader:FRAG
+  });
+
+  /* ---------- instance builders ---------- */
+  function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const rnd = mulberry(20261215);
+  const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q = THREE.Quaternion;
+  function Builder(){ this.pos=[]; this.quat=[]; this.size=[]; this.cell=[]; this.col=[]; this.order=[]; this.kind=[]; this.seed=[]; this.n=0; }
+  Builder.prototype.add = function(kind,p,q,s,col,order,cell){
+    this.pos.push(p[0],p[1],p[2]); this.quat.push(q[0],q[1],q[2],q[3]); this.size.push(s[0],s[1]);
+    this.cell.push(cell === undefined ? (rnd()*NL)|0 : cell); this.col.push(col[0],col[1],col[2]);
+    this.order.push(order); this.kind.push(kind); this.seed.push(rnd()); this.n++;
+  };
+  Builder.prototype.addBasis = function(p, ex, ey, ez, s, col, order){
+    const q = new Q().setFromRotationMatrix(new M4().makeBasis(ex, ey, ez));
+    this.add(0, [p.x,p.y,p.z], [q.x,q.y,q.z,q.w], s, col, order);
+  };
+  Builder.prototype.geometry = function(){
+    const base = new THREE.PlaneGeometry(1,1), g = new THREE.InstancedBufferGeometry();
+    g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
+    const A = (n, arr, k) => g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(arr), k));
+    A('aPos',this.pos,3); A('aQuat',this.quat,4); A('aSize',this.size,2); A('aCell',this.cell,1);
+    A('aColor',this.col,3); A('aOrder',this.order,1); A('aKind',this.kind,1); A('aSeed',this.seed,1);
+    g.instanceCount = this.n; return g;
+  };
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const mix3 = (a,b,t) => [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)];
+  const jit = (c,a) => { const k = 1 - a + 2*a*rnd(); return [c[0]*k, c[1]*k, c[2]*k]; };
+  const petalHW = (u,W) => W*2.26*Math.sqrt(u)*Math.pow(1-u,.7);
+
+  /* one flower: seed disc, three petal layers, stem, leaves */
+  function makeFlower(cfg){
+    const hb = new Builder(), sb = new Builder();
+    const stemH = cfg.stemH;
+    const tieL = cfg.tie ? new V3(cfg.tie[0], cfg.tie[1], cfg.tie[2]) : null;
+    const stemP = tieL
+      ? (t => { const p0 = new V3(0,-0.2,-0.3), p1 = new V3(tieL.x*.25, tieL.y*.45, -0.5 + tieL.z*.2), a = (1-t)*(1-t), b = 2*(1-t)*t, c = t*t;
+                return p0.multiplyScalar(a).add(p1.multiplyScalar(b)).add(tieL.clone().multiplyScalar(c)); })
+      : (t => new V3(0.30*Math.sin(2.4*t), -0.2 - stemH*t, -0.30 - 0.6*t));
+    const stemT = t => stemP(t+0.002).sub(stemP(t-0.002)).normalize();
+
+    cfg.layers.forEach(o => {
+      for (let k=0; k<o.n; k++){
+        const phi = o.rot + k*2*Math.PI/o.n + (rnd()-.5)*.07, sd = rnd();
+        const L = o.L*(0.92 + 0.16*rnd()), qLen = L/o.NU*1.08, rowH = qLen/8, ord = o.o0 + (o.o1-o.o0)*(k/o.n);
+        for (let iu=0; iu<o.NU; iu++){
+          const rows = Math.max(1, Math.round(2*petalHW((iu+.5)/o.NU, o.W)/rowH));
+          for (let j=0; j<rows; j++){
+            const u = Math.min(.97, (iu + .25 + (j&1)*.5)/o.NU), v = rows===1 ? 0 : ((j+.5)/rows*2 - 1);
+            hb.add(1, [phi,u,v], [L,o.W,sd,o.zo], [qLen*(.97+.06*rnd()), rowH], jit(mix3(o.c0,o.c1,u), .1), ord + .02*u);
+          }
+        }
+      }
+    });
+    const SEEDS = cfg.seeds, DISC_R = 0.80, GA = Math.PI*(3-Math.sqrt(5));
+    for (let n=0; n<SEEDS; n++){
+      const f = (n+.5)/SEEDS, rr = DISC_R*Math.sqrt(f), th = n*GA;
+      const a = th + Math.PI/2 + (rnd()-.5)*.15, q = new Q().setFromAxisAngle(new V3(0,0,1), a);
+      const sc0 = cfg.sc0 || [.42,.19,.05], sc1 = cfg.sc1 || [.85,.43,.07], sc2 = cfg.sc2 || [1.0,.74,.16];
+      const col = f < .55 ? mix3(sc0, sc1, f/.55) : mix3(sc1, sc2, (f-.55)/.45);
+      hb.add(0, [rr*Math.cos(th), rr*Math.sin(th), .17*(1-f)+.03], [q.x,q.y,q.z,q.w], [cfg.seedLen, cfg.seedLen/8], jit(col,.3), .56 + .18*f);
     }
-  });
-}
+    for (let i=0; i<cfg.stemN; i++){
+      const t = rnd(), p = stemP(t), T = stemT(t);
+      const n1 = new V3(0,0,1).cross(T).normalize(), n2 = T.clone().cross(n1).normalize();
+      const al = rnd()*Math.PI*2, R = n1.clone().multiplyScalar(Math.cos(al)).add(n2.clone().multiplyScalar(Math.sin(al)));
+      const pos = p.clone().add(R.clone().multiplyScalar((cfg.stemR || 0.06) + 0.05*t));
+      sb.addBasis(pos, T, R.clone().cross(T), R, [.17, .17/8], jit(mix3([.16,.52,.20],[.10,.40,.15], t), .18).map(v => v*(cfg.stemBright||1)), (1-t)*.12);
+    }
+    cfg.leaves.forEach((o, li) => {
+      const base = stemP(o.t), dir0 = new V3(o.side*Math.cos(o.pitch), Math.sin(o.pitch), 0.12).normalize();
+      const NU = cfg.leafNU, qLen = o.len/NU*1.1, rowH = qLen/8;
+      const hw = u => o.wid*2.6*Math.pow(u,.6)*Math.pow(1-u,.55);
+      for (let iu=0; iu<NU; iu++){
+        const rows = Math.max(1, Math.round(2*hw((iu+.5)/NU)/rowH));
+        for (let j=0; j<rows; j++){
+          const u = Math.min(.97, (iu + .25 + (j&1)*.5)/NU), v = rows===1 ? 0 : ((j+.5)/rows*2 - 1);
+          const c = base.clone().add(dir0.clone().multiplyScalar(o.len*u))
+            .add(new V3(0,-1,0).multiplyScalar(o.droop*o.len*u*u)).add(new V3(0,0,1).multiplyScalar(0.30*o.len*u*u));
+          const T = dir0.clone().multiplyScalar(o.len).add(new V3(0,-2*o.droop*o.len*u,0)).add(new V3(0,0,0.6*o.len*u)).normalize();
+          if (o.side < 0) T.multiplyScalar(-1);
+          const ey = new V3(0,0,1).cross(T).normalize(), ez = T.clone().cross(ey).normalize();
+          c.add(ey.clone().multiplyScalar(v*hw(u)));
+          const col = jit(mix3([.14,.58,.20],[.36,.86,.30], .3 + .7*Math.abs(v)*(1-u*.4)), .15);
+          sb.addBasis(c, T, ey, ez, [qLen, rowH], col, cfg.leafO0 + li*cfg.leafStep + .08*u);
+        }
+      }
+    });
 
-function rose(c, nv, s) {
-  const n = norm(nv), [a, b] = basis(n), rot = R(0, 6);
-  const colFn = (t, sv) => {
-    const as = Math.abs(sv);
-    let col = mix(hex('#b0124a'), hex('#f2457f'), clamp(t * 1.6));
-    if (t > 0.6) col = mix(col, hex('#ff9fc0'), (t - 0.6) / 0.4 * 0.8);
-    if (as > 0.85) col = mix(col, hex('#ffd6e4'), 0.5);
-    return mix(col, hex('#8a0a38'), 0.15 * (0.5 + 0.5 * Math.sin(sv * 9)));
-  };
-  const layers = [
-    { n: 3, L: .18, W: .12, th0: 1.45, curl: .5, r0: 0, c: 60 }, { n: 4, L: .25, W: .17, th0: 1.2, curl: .6, r0: .03, c: 80 },
-    { n: 5, L: .33, W: .22, th0: 1.0, curl: .8, r0: .06, c: 100 }, { n: 6, L: .4, W: .27, th0: .75, curl: 1.0, r0: .1, c: 120 },
-    { n: 7, L: .46, W: .31, th0: .45, curl: 1.2, r0: .14, c: 140 }
+    const uni = {uGrow:{value:0}, uBloom:{value:0}};
+    const mat = makeMat(uni);
+    const group = new THREE.Group(), headG = new THREE.Group(), spin = new THREE.Group();
+    const stemMesh = new THREE.Mesh(sb.geometry(), mat), headMesh = new THREE.Mesh(hb.geometry(), mat);
+    stemMesh.frustumCulled = headMesh.frustumCulled = false;
+    const occ = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:true, side:THREE.DoubleSide}));
+    occ.position.z = -0.07;
+    group.add(stemMesh, headG); headG.add(spin); spin.add(headMesh, occ);
+    const hasHead = cfg.layers.length > 0; if (!hasHead){ headMesh.visible = false; occ.visible = false; }
+    const sorted = Float32Array.from([...hb.order, ...sb.order]).sort();
+    const countAt = g => { let lo=0, hi=sorted.length; while(lo<hi){ const m=(lo+hi)>>1; if(sorted[m] <= g) lo=m+1; else hi=m; } return lo; };
+    return { group, headG, spin, occ, uni, total:sorted.length, countAt, grow:0, bloom:0, twist:rnd()*6.28,
+      set(g,b){ this.grow = g; this.bloom = b; uni.uGrow.value = g; uni.uBloom.value = b;
+        const r = lerp(.72, 1.82, Math.min(1, b*1.15)); occ.scale.set(r, r, 1); occ.visible = hasHead && g > .5; } };
+  }
+
+  /* ---------- the garden ---------- */
+  const plant = new THREE.Group(); scene.add(plant);
+  const GROUND = -4.9;
+
+  const MAIN_LEAVES = [
+    {t:.36, side:-1, len:1.0,  wid:.24, pitch:.55, droop:.18},
+    {t:.44, side: 1, len:1.15, wid:.26, pitch:.50, droop:.20},
+    {t:.52, side:-1, len:1.3,  wid:.30, pitch:.45, droop:.22},
+    {t:.60, side: 1, len:1.45, wid:.32, pitch:.40, droop:.25},
+    {t:.68, side:-1, len:1.6,  wid:.34, pitch:.36, droop:.27},
+    {t:.76, side: 1, len:1.7,  wid:.35, pitch:.32, droop:.28},
+    {t:.84, side:-1, len:1.6,  wid:.32, pitch:.28, droop:.30},
+    {t:.91, side: 1, len:1.4,  wid:.28, pitch:.25, droop:.30}
   ];
-  layers.forEach((ly, j) => {
-    for (let i = 0; i < ly.n; i++) {
-      const phi = rot + j * 0.7 + i * Math.PI * 2 / ly.n;
-      const dir = add(mul(a, Math.cos(phi)), mul(b, Math.sin(phi)));
-      petal(add(c, mul(dir, ly.r0 * s)), n, dir, ly.L * s, ly.W * s, ly.th0, ly.curl, { count: ly.c, col: colFn, round: true, ph: R(0, 6), strand: 0.006 });
-    }
+  const A0=[0.95,0.46,0.03], A1=[1.0,0.78,0.10];
+  const main = makeFlower({
+    stemH:4.7, seeds:4200, seedLen:.095, stemN:2100, leaves:MAIN_LEAVES.map(l=>Object.assign({},l)), leafNU:7, leafO0:.08, leafStep:.04,
+    layers:[
+      {n:30, rot:0,                L:1.05, W:.21, zo:-0.02, NU:6, o0:.46, o1:.54, c0:A0, c1:A1},
+      {n:30, rot:Math.PI/30,       L:.98,  W:.20, zo: 0.01, NU:6, o0:.60, o1:.70, c0:[1.0,0.55,0.05], c1:[1.0,0.84,0.18]},
+      {n:26, rot:Math.PI/26*.5,    L:.78,  W:.16, zo: 0.05, NU:6, o0:.78, o1:.88, c0:[1.0,0.62,0.06], c1:[1.0,0.90,0.30]}
+    ]
   });
-}
+  plant.add(main.group);
 
-function daisy(c, nv, s) {
-  const n = norm(nv), [a, b] = basis(n), rot = R(0, 6);
-  const colFn = (t, sv) => mix(hex('#ffffff'), hex('#fff1c8'), t * 0.6 + (Math.abs(sv) < 0.12 ? 0.2 : 0));
-  for (let i = 0; i < 14; i++) {
-    const phi = rot + i * Math.PI * 2 / 14, dir = add(mul(a, Math.cos(phi)), mul(b, Math.sin(phi)));
-    petal(add(c, mul(dir, 0.07 * s)), n, dir, 0.3 * s, 0.045 * s, 0.15, 0.3, { count: 70, col: colFn, ph: R(0, 6) });
+  // small flowers around the meadow
+  const SMALL = [
+    {x:-1.75,z:-1.2,s:.44,h:4.0}, {x:1.65,z:-0.9,s:.38,h:4.8}, {x:-0.85,z:-2.8,s:.32,h:4.6}, {x:.95,z:-3.3,s:.30,h:5.4},
+    {x:-.85,z:.9,s:.30,h:3.2},   {x:1.0,z:.7,s:.26,h:3.6},   {x:-2.5,z:-3.2,s:.30,h:4.8}, {x:2.4,z:-2.8,s:.34,h:4.4},
+    {x:-3.9,z:-1.6,s:.50,h:4.2}, {x:3.9,z:-1.8,s:.52,h:4.6}, {x:-5.6,z:-3.0,s:.55,h:5.0}, {x:5.5,z:-2.6,s:.56,h:4.4}
+  ];
+  const smalls = SMALL.map((o, i) => {
+    const f = makeFlower({
+      stemH:o.h, seeds:1000, seedLen:.11, stemN:650, leafNU:5, leafO0:.12, leafStep:.10,
+      leaves:[{t:.55,side:i%2?1:-1,len:1.2,wid:.28,pitch:.5,droop:.2},{t:.78,side:i%2?-1:1,len:1.3,wid:.30,pitch:.4,droop:.25}],
+      layers:[
+        {n:22, rot:rnd()*6, L:1.05, W:.21, zo:-0.02, NU:4, o0:.46, o1:.54, c0:A0, c1:A1},
+        {n:22, rot:rnd()*6, L:.92,  W:.19, zo: 0.01, NU:4, o0:.60, o1:.70, c0:[1.0,0.55,0.05], c1:[1.0,0.84,0.18]},
+        {n:18, rot:rnd()*6, L:.75,  W:.15, zo: 0.05, NU:4, o0:.78, o1:.88, c0:[1.0,0.62,0.06], c1:[1.0,0.90,0.30]}
+      ]
+    });
+    f.group.position.set(o.x, GROUND + (0.2 + o.h)*o.s, o.z);
+    f.group.scale.setScalar(o.s);
+    f.group.rotation.set((rnd()-.6)*.25, (rnd()-.5)*.6, 0);
+    f.ts = 22 + i*2.7;                       // sprout time on the film clock
+    f.twistSpd = (i%2 ? 1 : -1)*(.015 + rnd()*.02);
+    plant.add(f.group);
+    return f;
+  });
+
+  // grass
+  const gb = new Builder();
+  for (let i=0; i<4600; i++){
+    const x = (rnd()+rnd()+rnd()-1.5)*8, z = -5 + rnd()*8.6, h = .30 + rnd()*.55, a = (rnd()-.5)*.7;
+    const dir = new V3(Math.sin(a), Math.cos(a), 0), ex = dir, ey = new V3(0,0,1).cross(ex).normalize(), ez = ex.clone().cross(ey);
+    const p = new V3(x, GROUND + h*.5*dir.y, z);
+    gb.addBasis(p, ex, ey, ez, [h, h/9], jit(mix3([.10,.46,.16],[.38,.78,.24], rnd()), .15), rnd()*.9);
   }
-  disc(add(c, mul(n, 0.02)), n, 0.1 * s, 380, u => mix(hex('#f5b400'), hex('#d98a00'), u));
-}
+  const grassU = {uGrow:{value:0}, uBloom:{value:0}};
+  const grass = new THREE.Mesh(gb.geometry(), makeMat(grassU)); grass.frustumCulled = false; plant.add(grass);
 
-function bez(p0, p1, p2, p3, t) { const u = 1 - t; return [0, 1, 2].map(i => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]); }
-function stem(p0, p1, p2, p3, r = 0.03, count = 500) {
-  for (let k = 0; k < count; k++) {
-    const q = bez(p0, p1, p2, p3, rand());
-    put(add(q, [R(-r, r), R(-r, r), R(-r, r)]), mix(hex('#2b6a2a'), hex('#5da048'), rand() * rand()), 2, 0.01);
+  // floating light words + rain (world space, not part of the garden)
+  const fb = new Builder();
+  for (let i=0; i<700; i++){
+    const gold = rnd() < .75;
+    fb.add(2, [(rnd()-.5)*7.6, (rnd()-.5)*12, (rnd()-.5)*5], [0,0,0,1], [.11,.11/8], gold ? [1.0,.78,.28] : [1.0,.95,.80], 0);
   }
-}
-function lavender(top, p1, p2, base) {
-  stem(top, p1, p2, base, 0.016, 380);
-  for (let k = 0; k < 1000; k++) {
-    const t = R(0.0, 0.34);
-    const q = bez(top, p1, p2, base, t);
-    const r = 0.055 * (1 - t / 0.34 * 0.55);
-    put(add(q, [R(-r, r), R(-r * 0.3, r * 0.3) + R(-0.02, 0.02), R(-r, r)]), mix(hex('#8f6be8'), hex('#c3adff'), rand()), 2, 0.01);
+  const rb = new Builder();
+  for (let i=0; i<900; i++){
+    rb.add(3, [(rnd()-.5)*9, (rnd()-.5)*14, -3 + rnd()*5.5], [0,0,0,1], [.52, .52/8], [.45,.72,1.0].map(v => v*(.6+.5*rnd())), 0, 0);
   }
-}
-function gyp(c) {
-  for (let k = 0; k < 60; k++) put(add(c, [R(-.13, .13), R(-.13, .13), R(-.13, .13)]), mix([255, 255, 255], hex('#ffe9f2'), rand()), 1);
-  stem(c, add(c, [0, -0.7, 0]), [c[0] * 0.3, -1.6, 0], [0, -2.5, 0], 0.006, 90);
-}
-function leaf(base, dir, len, wid, bend, cols, count = 600) {
-  dir = norm(dir);
-  const side = norm(cross(dir, [0, 0, 1]));
-  for (let k = 0; k < count; k++) {
-    const t = rand(), s = R(-1, 1);
-    const q = add(base, add(mul(dir, len * t), mul(bend, t * t)));
-    const w = wid * Math.sin(Math.PI * Math.pow(t, 0.8));
-    let c = mix(cols[0], cols[1], rand() * 0.8);
-    if (Math.abs(s) < 0.1) c = mix(c, [190, 235, 150], 0.5);
-    put(add(add(q, mul(side, s * w)), [0, 0, -0.1 * Math.abs(s) * w]), c, 2, 0.012);
+  const skyU = {uGrow:{value:1}, uBloom:{value:0}};
+  const fireMesh = new THREE.Mesh(fb.geometry(), makeMat(skyU)), rainMesh = new THREE.Mesh(rb.geometry(), makeMat(skyU));
+  fireMesh.frustumCulled = rainMesh.frustumCulled = false; scene.add(fireMesh, rainMesh);
+
+  const flowers = [main, ...smalls];
+  const TOTAL = flowers.reduce((s,f) => s + f.total, 0);
+  $('ht').textContent = TOTAL.toLocaleString('en-US'); $('hn').textContent = NL;
+
+
+  /* ---------- the bouquet (built shortly after the film starts) ---------- */
+  const scene2 = new THREE.Scene();
+  const bq = { built:false, flowers:[], foliage:[], group:null, paperU:{uGrow:{value:0}, uBloom:{value:0}}, ribU:{uGrow:{value:0}, uBloom:{value:0}}, cone:null };
+  const BQ_T = new V3(0, -1.9, 0);
+  const CONE_TOP = -1.15, CONE_BOT = -4.6, CONE_RT = 1.55, CONE_RB = .16;
+  const coneR = y => lerp(CONE_RB, CONE_RT, (y - CONE_BOT)/(CONE_TOP - CONE_BOT));
+  function buildBouquet(){
+    if (bq.built) return; bq.built = true;
+    const group = new THREE.Group(); scene2.add(group); bq.group = group;
+
+    const tieOf = (P, s) => [(BQ_T.x-P[0])/s, (BQ_T.y-P[1])/s, (BQ_T.z-P[2])/s];
+    const mkCfg = (type, P, s) => {
+      const tie = tieOf(P, s), len = Math.hypot(tie[0], tie[1], tie[2]);
+      const base = {stemH:0, tie, stemR:.17, stemBright:1.7, stemN:Math.round(Math.min(900, Math.max(380, len*60))), leaves:[], leafNU:4, leafO0:.1, leafStep:.1};
+      if (type === 'sun') return Object.assign(base, {seeds:2000, seedLen:.1, layers:[
+        {n:26, rot:rnd()*6, L:1.05, W:.21, zo:-.02, NU:5, o0:.46, o1:.54, c0:A0, c1:A1},
+        {n:26, rot:rnd()*6, L:.98,  W:.20, zo: .01, NU:5, o0:.60, o1:.70, c0:[1,.55,.05], c1:[1,.84,.18]},
+        {n:22, rot:rnd()*6, L:.78,  W:.16, zo: .05, NU:5, o0:.78, o1:.88, c0:[1,.62,.06], c1:[1,.90,.30]}]});
+      if (type === 'rose') return Object.assign(base, {seeds:300, seedLen:.1, sc0:[.5,.05,.12], sc1:[.85,.18,.3], sc2:[1,.45,.55], layers:[
+        {n:14, rot:.1,  L:1.0, W:.34, zo:-.02, NU:5, o0:.46, o1:.54, c0:[.95,.20,.40], c1:[1,.52,.66]},
+        {n:14, rot:.30, L:.88, W:.32, zo: .02, NU:5, o0:.60, o1:.70, c0:[1,.28,.46],  c1:[1,.62,.74]},
+        {n:11, rot:.2,  L:.70, W:.28, zo: .06, NU:4, o0:.78, o1:.88, c0:[1,.40,.56], c1:[1,.78,.84]}]});
+      return Object.assign(base, {seeds:900, seedLen:.1, sc0:[.9,.6,.04], sc1:[1,.85,.15], sc2:[1,.95,.5], layers:[   // daisy
+        {n:30, rot:0,   L:1.1,  W:.13, zo:-.02, NU:5, o0:.46, o1:.54, c0:[1,.96,1], c1:[.86,.78,1]},
+        {n:30, rot:.10, L:1.0,  W:.12, zo: .01, NU:5, o0:.60, o1:.70, c0:[1,.92,1], c1:[.95,.78,1]},
+        {n:24, rot:.05, L:.85,  W:.11, zo: .04, NU:4, o0:.78, o1:.88, c0:[1,.9,.96], c1:[1,.82,.92]}]});
+    };
+    const LIST = [
+      ['sun', 0, 1.55,-.45,.56], ['sun',-1.3,.55,-.25,.50], ['sun',1.3,.6,-.25,.50],
+      ['rose',-.5,.15,.35,.42],  ['rose',.55,.05,.4,.42],   ['rose',0,-.55,.7,.34],
+      ['daisy',-1.55,-.55,.15,.38], ['daisy',1.5,-.6,.2,.38],
+      ['daisy',-1.55,1.55,-.3,.36], ['rose',1.6,1.5,-.3,.34],
+      ['sun',-.7,1.0,.2,.30], ['daisy',.75,1.0,.2,.30]
+    ];
+    LIST.forEach(([type, x, y, z, s], i) => {
+      const P = [x, y, z], f = makeFlower(mkCfg(type, P, s));
+      f.group.position.set(x, y, z); f.group.scale.setScalar(s);
+      const n = new V3(x - BQ_T.x, y - BQ_T.y, z - BQ_T.z).normalize().multiplyScalar(.55).add(new V3(0,0,.9)).normalize();
+      f.headG.quaternion.setFromUnitVectors(new V3(0,0,1), n);
+      f.maxBloom = type === 'rose' ? .22 : type === 'daisy' ? .9 : 1; f.a = .10 + i*.052; f.spinV = (i%2 ? 1 : -1)*(.01 + rnd()*.02);
+      group.add(f.group); bq.flowers.push(f);
+    });
+    // foliage sprigs peeking out behind the flowers
+    [[-.9,2.2,-.9],[.9,2.3,-.9],[-1.9,1.1,-.7],[1.9,1.2,-.7],[0,2.7,-1],[-1.65,-.1,-.5],[1.7,-.2,-.5]].forEach(([x,y,z], j) => {
+      const s = .6, P = [x,y,z], tie = tieOf(P, s);
+      const leaves = []; for (let k=0; k<6; k++) leaves.push({t:.05 + k*.07, side:k%2 ? 1 : -1, len:1.5 - k*.08, wid:.26, pitch:.7 - k*.04, droop:.12});
+      const f = makeFlower({stemH:0, tie, stemR:.15, stemBright:1.6, stemN:520, seeds:0, layers:[], leaves, leafNU:5, leafO0:.1, leafStep:.06});
+      f.group.position.set(x, y, z); f.group.scale.setScalar(s); f.a = .03 + j*.012; group.add(f.group); bq.foliage.push(f);
+    });
+
+    // wrapping paper (text on a cone), ribbon band and bow
+    const pb = new Builder(), H = CONE_TOP - CONE_BOT, alpha = Math.atan((CONE_RT - CONE_RB)/H), RN = 68, qLen = .3, rowH = qLen/8;
+    for (let ri=0; ri<RN; ri++){
+      const y = CONE_BOT + (ri + .5)/RN*H, r = coneR(y), cnt = Math.max(3, Math.ceil(2*Math.PI*r/(qLen*.9)));
+      for (let k=0; k<cnt; k++){
+        const ph = (k + (ri&1)*.5)/cnt*Math.PI*2, ex = new V3(Math.cos(ph), 0, -Math.sin(ph));
+        const nrm = new V3(Math.sin(ph)*Math.cos(alpha), Math.sin(alpha), Math.cos(ph)*Math.cos(alpha)).normalize();
+        const ey = nrm.clone().cross(ex).normalize(), ez = ex.clone().cross(ey).normalize();
+        const sh = .4 + .6*Math.pow(Math.max(0, Math.cos(ph)), .7), col = jit(mix3([.95,.62,.66],[.98,.80,.70], rnd()), .12).map(v => v*sh);
+        pb.addBasis(new V3(r*Math.sin(ph), y, r*Math.cos(ph)), ex, ey, ez, [qLen, rowH], col, (y - CONE_BOT)/H*.9);
+      }
+    }
+    const rb = new Builder(), RED = [.95,.16,.30], RED2 = [.75,.08,.2];
+    const yb = -1.9, rbR = coneR(yb);
+    for (let row=0; row<3; row++){
+      const y = yb + (row-1)*.045, r = coneR(y) + .02, cnt = Math.ceil(2*Math.PI*r/.25);
+      for (let k=0; k<cnt; k++){
+        const ph = k/cnt*Math.PI*2, ex = new V3(Math.cos(ph), 0, -Math.sin(ph)), ez = new V3(Math.sin(ph), .15, Math.cos(ph)).normalize(), ey = ez.clone().cross(ex).normalize();
+        rb.addBasis(new V3(r*Math.sin(ph), y, r*Math.cos(ph)), ex, ey, ez, [.25, .25/8], jit(RED, .15), .0);
+      }
+    }
+    const bz = x => Math.sqrt(Math.max(.01, rbR*rbR - x*x)) + .08;
+    for (const side of [-1, 1]){           // two loops
+      for (let ring=0; ring<3; ring++){
+        const sc = 1 - ring*.2, a = .55*sc, b = .30*sc;
+        for (let k=0; k<34; k++){
+          const ang = k/34*Math.PI*2, px = Math.cos(ang)*a, py = Math.sin(ang)*b, tx = -Math.sin(ang)*a, ty = Math.cos(ang)*b, tl = Math.hypot(tx, ty);
+          const rot = side*.4, cr = Math.cos(rot), sr = Math.sin(rot);
+          const X = side*.56 + px*cr - py*sr, Y = yb + .02 + px*sr + py*cr, TX = (tx*cr - ty*sr)/tl, TY = (tx*sr + ty*cr)/tl;
+          rb.addBasis(new V3(X, Y, bz(X) + ring*.012), new V3(TX, TY, 0), new V3(-TY, TX, 0), new V3(0,0,1), [.16, .02], jit(ring === 1 ? RED2 : RED, .12), .1);
+        }
+      }
+      for (let u=0; u<14; u++){            // tails
+        for (let w=-2; w<=2; w++){
+          const t = u/13, X = side*(.1 + .6*t) + w*.02, Y = yb - .1 - 1.15*t, TX = side*.6, TY = -1.15, tl = Math.hypot(TX, TY);
+          rb.addBasis(new V3(X, Y, bz(X) + .02), new V3(TX/tl, TY/tl, 0), new V3(-TY/tl, TX/tl, 0), new V3(0,0,1), [.2, .025], jit(RED, .12), .2);
+        }
+      }
+    }
+    for (let k=0; k<30; k++) rb.addBasis(new V3((rnd()-.5)*.2, yb + .02 + (rnd()-.5)*.14, bz(0) + .05), new V3(1,0,0), new V3(0,1,0), new V3(0,0,1), [.14, .02], jit([1,.35,.45], .1), .1);
+    const paper = new THREE.Mesh(pb.geometry(), makeMat(bq.paperU)), ribbon = new THREE.Mesh(rb.geometry(), makeMat(bq.ribU));
+    paper.frustumCulled = ribbon.frustumCulled = false;
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(CONE_RT, CONE_RB, H, 48, 1, true), new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:true, side:THREE.FrontSide}));
+    cone.position.y = (CONE_TOP + CONE_BOT)/2; cone.visible = false; bq.cone = cone;
+    group.add(paper, ribbon, cone);
+    bq.total = pb.n + rb.n + bq.flowers.reduce((q, f) => q + f.total, 0) + bq.foliage.reduce((q, f) => q + f.total, 0);
+
+    const fire2 = new THREE.Mesh(fireMesh.geometry, fireMesh.material); fire2.frustumCulled = false; scene2.add(fire2);
+    group.scale.setScalar(.88); group.position.y = .05;
   }
-}
-const LEAF = [hex('#1f6a2c'), hex('#6fb24a')];
-
-const BASE = [0, -2.7, 0];
-const sv = c => [[c[0] * 0.7, c[1] - 0.8, c[2] - 0.05], [c[0] * 0.25, -1.5, c[2] * 0.3]];
-const flowerStem = (c, n = 520) => { const [p1, p2] = sv(c); stem(c, p1, p2, BASE, 0.03, n); };
-
-// stems
-[[0, 1.1, .2], [-1.0, 0.0, 0], [1.0, .15, .05], [-1.05, 1.55, .3], [1.05, 1.45, .3], [0, -.55, .5], [-.5, .45, .7], [.55, .5, .7], [-1.45, -.9, .2], [1.45, -.8, .2]].forEach(c => flowerStem(c));
-// lavender sprigs
-lavender([-0.5, 2.4, 0], [-0.5, 1.6, 0], [-0.2, -0.8, 0], BASE);
-lavender([0.5, 2.5, 0], [0.5, 1.6, 0], [0.2, -0.8, 0], BASE);
-lavender([1.75, 1.35, 0], [1.6, 0.6, 0], [0.5, -1.0, 0], BASE);
-lavender([-1.8, 1.0, 0], [-1.6, 0.3, 0], [-0.5, -1.0, 0], BASE);
-// leaves
-leaf([0, -1.3, .05], [-1, .15, .3], 1.2, .27, [0, -.45, 0], LEAF);
-leaf([0, -1.5, .05], [1, .2, .3], 1.2, .27, [0, -.45, 0], LEAF);
-leaf([-.1, -.9, -.05], [-.7, .7, .1], .9, .17, [0, -.3, 0], LEAF, 450);
-leaf([.1, -.9, -.05], [.7, .7, .1], .9, .17, [0, -.3, 0], LEAF, 450);
-// gypsophila filler
-for (let i = 0; i < 14; i++) { const a = R(0, 6.28); gyp([Math.cos(a) * R(1.3, 1.9), 0.7 + Math.sin(a) * R(1.2, 1.7), R(-.2, .1)]); }
-// flowers
-sunflower([-1.0, 0.0, 0], [-0.4, 0, 1], 0.85);
-sunflower([1.0, 0.15, 0.05], [0.45, 0.1, 1], 0.8);
-sunflower([0, 1.1, 0.2], [0, 0.1, 1], 1.0);
-rose([-1.05, 1.55, .3], [-.3, .2, 1], .75);
-rose([1.05, 1.45, .3], [.3, .2, 1], .75);
-rose([0, -.55, .5], [0, .1, 1], .8);
-daisy([-.5, .45, .7], [-.1, .1, 1], .8);
-daisy([.55, .5, .7], [.1, .1, 1], .8);
-daisy([-1.45, -.9, .2], [-.3, 0, 1], .8);
-daisy([1.45, -.8, .2], [.3, 0, 1], .8);
-// ribbon + bow
-for (let k = 0; k < 900; k++) { const a = R(0, 6.28); put([Math.cos(a) * (0.27 + R(-.01, .01)), -2.0 + R(-.07, .07), Math.sin(a) * 0.27 + R(-.01, .01) + 0.02], mix(hex('#ff5f98'), hex('#ffb0cc'), rand() * 0.6), 2, 0.004); }
-const PINK = [hex('#ff5f98'), hex('#ffb0cc')];
-leaf([0, -2.0, .3], [-1, .5, .3], .38, .1, [0, .1, 0], PINK, 260);
-leaf([0, -2.0, .3], [1, .5, .3], .38, .1, [0, .1, 0], PINK, 260);
-leaf([0, -2.0, .3], [-.35, -1, .3], .75, .06, [0, -.1, 0], PINK, 260);
-leaf([0, -2.0, .3], [.35, -1, .3], .75, .06, [0, -.1, 0], PINK, 260);
-
-const N = P.length, S = seedIdx.length;
-const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N);
-const SX = new Float32Array(N), SY = new Float32Array(N), SZ = new Float32Array(N), D = new Float32Array(N);
-const COL = new Uint32Array(N), SIZE = new Uint8Array(N);
-for (let i = 0; i < N; i++) {
-  const p = P[i]; X[i] = p[0]; Y[i] = p[1]; Z[i] = p[2];
-  const v = norm([R(-1, 1), R(-1, 1), R(-1, 1)]), m = R(2.5, 6);
-  SX[i] = v[0] * m; SY[i] = v[1] * m; SZ[i] = v[2] * m; D[i] = rand();
-  COL[i] = (255 << 24) | (p[5] << 16) | (p[4] << 8) | p[3]; SIZE[i] = p[6];
-}
-const SEED = Int32Array.from(seedIdx), SLEN = new Float32Array(S), PX = new Float32Array(S), PY = new Float32Array(S);
-for (let i = 0; i < S; i++) SLEN[i] = R(24, 100);
-const seedPos = new Int32Array(N).fill(-1);
-for (let i = 0; i < S; i++) seedPos[SEED[i]] = i;
-
-/* =============== bouquet canvas =============== */
-const cv = document.getElementById('bq'), ctx = cv.getContext('2d');
-let W = 0, H = 0, dpr = 1, img, buf32, zbuf;
-function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  W = Math.floor(cv.clientWidth * dpr); H = Math.floor(cv.clientHeight * dpr);
-  cv.width = W; cv.height = H; img = new ImageData(W, H);
-  buf32 = new Uint32Array(img.data.buffer); zbuf = new Float32Array(W * H);
-}
-resize();
-
-const st = { prog: 0, line: 0, spin: 0, scale: 1, cyF: 0.57, mx: 0, bloom: 0, bqOn: true, nameOn: false };
-window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') gsap.to(st, { mx: e.clientX / innerWidth - 0.5, duration: 1.2, overwrite: 'auto' }); });
-
-let lastYaw = 0, speed = 0;
-const T0 = performance.now();
-function renderBouquet(t) {
-  const yaw = 0.3 * Math.sin(t * 0.5) + st.spin + st.mx * 0.3, pitch = 0.06 * Math.sin(t * 0.3);
-  speed += (Math.abs(yaw - lastYaw) * 60 - speed) * 0.08; lastYaw = yaw;
-  const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const ppu = Math.min(H * 0.8 / 5.5, W * 0.95 / 3.9) * st.scale, cx = W * 0.5, cy = H * st.cyF, camD = 9;
-  buf32.fill(0xff000000); zbuf.fill(-1e9);
-  for (let i = 0; i < N; i++) {
-    const l = clamp(st.prog * 1.6 - D[i] * 0.6), k = Math.pow(1 - l, 3);
-    let x = X[i] + SX[i] * k, y = Y[i] + 0.15 + SY[i] * k; const z = Z[i] + SZ[i] * k;
-    x += 0.025 * Math.sin(t * 1.1 + y * 1.7) * clamp((y + 2.8) / 5.5);
-    const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw;
-    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-    const f = camD / (camD - z2);
-    const px = (cx + x1 * ppu * f) | 0, py = (cy - y2 * ppu * f) | 0;
-    const si = seedPos[i]; if (si >= 0) { PX[si] = px; PY[si] = py; }
-    const sz = Math.max(1, Math.round(SIZE[i] * dpr * 0.9 * f * Math.max(0.8, st.scale)));
-    const col = COL[i];
-    for (let dy = 0; dy < sz; dy++) { const yy = py + dy; if (yy < 0 || yy >= H) continue;
-      for (let dx = 0; dx < sz; dx++) { const xx = px + dx; if (xx < 0 || xx >= W) continue;
-        const idx = yy * W + xx; if (z2 > zbuf[idx]) { zbuf[idx] = z2; buf32[idx] = col; } } }
+  const BQCAPS = [
+    {s:0,   e:.11, tag:'For Mahiii', text:'I picked these for you. Keep scrolling.'},
+    {s:.12, e:.25, tag:'One',   text:'I love you more than the sun loves sunflowers.'},
+    {s:.26, e:.39, tag:'Two',   text:'You are my favourite hello and my hardest goodbye.'},
+    {s:.40, e:.53, tag:'Three', text:'I love you the way chai loves a rainy evening.'},
+    {s:.54, e:.66, tag:'Four',  text:'My heart does a tiny cartwheel every time your name lights up my phone.'},
+    {s:.67, e:.79, tag:'Five',  text:'Every flower here is a reason. I ran out of flowers before I ran out of reasons.'},
+    {s:.80, e:.92, tag:'Six',   text:'I love you to the moon and back, and once more for luck.'},
+    {s:.93, e:9,   big:true,    text:'I love you, Mahiii. Today, tomorrow, always.'}
+  ];
+  let curBq = -2, bqTimer = 0, lastP = 0;
+  function setBqCap(i){
+    const el = $('bq'); clearTimeout(bqTimer); el.classList.add('off');
+    bqTimer = setTimeout(() => { if (i >= 0){ $('bqtag').textContent = BQCAPS[i].tag || ''; const t = $('bqt'); t.textContent = BQCAPS[i].text; t.classList.toggle('big', !!BQCAPS[i].big); el.classList.remove('off'); } }, curBq === -2 ? 60 : 700);
   }
-  ctx.putImageData(img, 0, 0);
-  if (st.line > 0.001) {
-    const stretch = (0.5 + Math.min(1.6, speed * 2.2)) * st.line * dpr;
-    ctx.lineWidth = 0.7 * dpr; ctx.beginPath(); ctx.strokeStyle = 'rgba(255,245,215,0.15)';
-    for (let i = 0; i < S; i++) { const len = SLEN[i] * stretch, y = PY[i] + 0.5; ctx.moveTo(PX[i] - len * 0.35, y); ctx.lineTo(PX[i] + len * 0.65, y); }
-    ctx.stroke();
+  function updateBq(p){
+    if (!bq.built) return;
+    bq.paperU.uGrow.value = sm(p/.1); bq.cone.visible = p > .03;
+    bq.ribU.uGrow.value = sm((p - .74)/.08);
+    bq.foliage.forEach(f => f.set(sm((p - f.a)/.12), 0));
+    bq.flowers.forEach((f, i) => {
+      f.set(sm((p - f.a)/.12), sm((p - f.a - .06)/.14)*f.maxBloom);
+      if (lastP < f.a + .04 && p >= f.a + .04) chime(i);
+    });
+    if (lastP < .76 && p >= .76){ chime(4); setTimeout(() => chime(6), 250); }
+    lastP = p;
+    let idx = 0; for (let i=0; i<BQCAPS.length; i++) if (p >= BQCAPS[i].s) idx = i;
+    if (idx !== curBq){ setBqCap(idx); curBq = idx; }
+    $('bqend').classList.toggle('on', p > .94); $('bqpi').style.height = (p*100) + '%';
   }
-}
 
-/* =============== name in sunflowers =============== */
-const nc = document.getElementById('nm'), nx = nc.getContext('2d');
-let nW = 0, nH = 0, ndpr = 1, blooms = [];
-function layoutName() {
-  ndpr = Math.min(devicePixelRatio || 1, 2);
-  nW = nc.clientWidth; nH = nc.clientHeight; if (!nW || !nH) return;
-  nc.width = nW * ndpr; nc.height = nH * ndpr;
-  const off = document.createElement('canvas'); off.width = nW; off.height = nH;
-  const g = off.getContext('2d');
-  const portrait = nW / nH < 0.9, lines = portrait ? ['MAH', 'IMA'] : ['MAHIMA'];
-  const face = '900 100px Nunito, "Arial Black", Impact, sans-serif';
-  g.font = face;
-  const wmax = Math.max(...lines.map(l => g.measureText(l).width));
-  const fs = Math.min(100 * nW * 0.86 / wmax, (nH * 0.5) / (lines.length * 0.98));
-  g.font = face.replace('100px', fs + 'px'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-  lines.forEach((l, i) => g.fillText(l, nW / 2, nH / 2 + (i - (lines.length - 1) / 2) * fs * 0.98));
-  const data = g.getImageData(0, 0, nW, nH).data, step = fs * 0.062;
-  blooms = []; let minX = 1e9, maxX = -1e9;
-  for (let y = step / 2; y < nH; y += step) for (let x = step / 2; x < nW; x += step) {
-    const xs = x + R(-.3, .3) * step, ys = y + R(-.3, .3) * step;
-    if (xs < 0 || ys < 0 || xs >= nW || ys >= nH) continue;
-    if (data[((ys | 0) * nW + (xs | 0)) * 4 + 3] > 128) { blooms.push({ x: xs, y: ys, r: step * R(0.95, 1.25), d: 0, rot: R(0, 6.28), v: (rand() * 3) | 0, ph: R(0, 6.28), sp: R(-1, 1) }); minX = Math.min(minX, xs); maxX = Math.max(maxX, xs); }
+  /* ---------- sizing ---------- */
+  let baseDist = 12, Hv = 8.8, aspect = 1;
+  function resize(){
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false); aspect = w/h; camera.aspect = aspect; camera.updateProjectionMatrix();
+    const t = Math.tan(FOV*Math.PI/360);
+    baseDist = Math.max(8.8/(2*t), 4.3/(2*t*aspect)); Hv = 2*baseDist*t;
   }
-  blooms.forEach(b => b.d = clamp((b.x - minX) / Math.max(1, maxX - minX)) * 0.8 + rand() * 0.2);
-  blooms.sort(() => rand() - 0.5);
-}
-const eob = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-function renderName(t) {
-  nx.setTransform(ndpr, 0, 0, ndpr, 0, 0); nx.clearRect(0, 0, nW, nH);
-  for (const b of blooms) {
-    const l = clamp(st.bloom * 1.7 - b.d * 0.7); if (l <= 0) continue;
-    const e = eob(l), r = b.r * e * (1 + 0.04 * Math.sin(t * 2 + b.ph));
-    const a = b.rot + (1 - l) * 3 + t * 0.12 * b.sp, c = Math.cos(a), s = Math.sin(a);
-    nx.setTransform(c * ndpr, s * ndpr, -s * ndpr, c * ndpr, b.x * ndpr, b.y * ndpr);
-    nx.drawImage(SPR[b.v], -r, -r, r * 2, r * 2);
+  window.addEventListener('resize', resize); resize();
+
+  /* ---------- touch: turn and zoom (the film keeps playing) ---------- */
+  let dragYaw = 0, dragPitch = 0, userZoom = 1, userZoomT = 1;
+  const pts = new Map(); let pinchD = 0, pinchZ = 1;
+  const pdist = () => { const a=[...pts.values()]; return Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if (pts.size===2){ pinchD = pdist(); pinchZ = userZoomT; } });
+  canvas.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2) userZoomT = Math.min(2.6, Math.max(.8, pinchZ*pdist()/pinchD));
+    else { dragYaw = Math.max(-.9, Math.min(.9, dragYaw + dx*.006)); dragPitch = Math.max(-.6, Math.min(.6, dragPitch + dy*.004)); }
+  });
+  const pend = e => pts.delete(e.pointerId);
+  canvas.addEventListener('pointerup', pend); canvas.addEventListener('pointercancel', pend);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); userZoomT = Math.min(2.6, Math.max(.8, userZoomT*Math.exp(-e.deltaY*.0015))); }, {passive:false});
+
+  /* ---------- soft music (WebAudio, no files) ---------- */
+  let AC = null, master = null, bus = null, chordTimer = null, muted = false;
+  const CHORDS = [[130.81,164.81,196.0,246.94,329.63],[110,164.81,196,261.63,329.63],[87.31,130.81,174.61,220,329.63],[98,146.83,196,246.94,293.66]];
+  function audioStart(){
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0;
+      const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+      const conv = AC.createConvolver(), len = (AC.sampleRate*3.2)|0, buf = AC.createBuffer(2, len, AC.sampleRate);
+      for (let c=0; c<2; c++){ const d = buf.getChannelData(c); for (let i=0; i<len; i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 2.4); }
+      conv.buffer = buf;
+      const wet = AC.createGain(); wet.gain.value = .6; const dry = AC.createGain(); dry.gain.value = .7;
+      lp.connect(dry); lp.connect(conv); conv.connect(wet); dry.connect(master); wet.connect(master); master.connect(AC.destination);
+      bus = lp;
+      master.gain.linearRampToValueAtTime(muted ? 0 : .6, AC.currentTime + 5);
+      let i = 0; const step = () => { playChord(CHORDS[i++ % CHORDS.length]); }; step(); chordTimer = setInterval(step, 6000);
+    } catch (e) { AC = null; }
   }
-}
-
-/* =============== main loop =============== */
-gsap.ticker.add(() => {
-  const t = (performance.now() - T0) / 1000;
-  if (st.bqOn) renderBouquet(t);
-  if (st.nameOn) renderName(t);
-});
-window.addEventListener('resize', () => { resize(); layoutName(); ScrollTrigger.refresh(); });
-
-/* =============== message cards =============== */
-const MSGS = [
-  'Let me start with the most important thing: you are <span class="p">loved</span>. Not for what you do or how you look today. Just for being you.',
-  'Whatever you feel is <span class="g">allowed</span> here. Happy, tired, confused, quiet. I am not here to fix you. I am here to stay.',
-  'You do not have to <span class="g">earn</span> me. There is no test and no probation. You already have me.',
-  'The parts of you that you call "too much"? Those are the parts I would <span class="p">protect</span> first.',
-  { breathe: true, text: 'Take a slow breath with me.', after: 'You are safe. You are loved. You are enough.' },
-  'With you, good days feel <span class="g">brighter</span> and hard days feel <span class="g">lighter</span>. That is not luck. That is what you do to my world.',
-  'Every single day, I <span class="p">choose</span> you again. Not out of habit, but out of joy.',
-  'When your mind gets loud at night, remember: someone is always <span class="g">on your side</span>. It is me.',
-  'You <span class="p">matter</span> to me in a way that quietly changes how I move through every day.',
-  'Wherever life takes us, any city, any country, <span class="g">home</span> will be wherever you are.'
-];
-const cardsEl = document.getElementById('cards');
-MSGS.forEach((m, i) => {
-  const d = document.createElement('div');
-  d.className = 'card min-h-[100svh] flex flex-col items-center justify-center text-center px-8 relative';
-  const num = `<span class="mt-8 text-[11px] tracking-[0.35em] text-white/30">${String(i + 1).padStart(2, '0')} / ${String(MSGS.length).padStart(2, '0')}</span>`;
-  if (typeof m === 'object') {
-    d.innerHTML = `<div class="breath"><img class="deco w-24 h-24 opacity-90" alt="" src="${SPR_URL[i % 3]}"></div>
-      <p class="ctext max-w-md mt-10 text-2xl sm:text-4xl font-bold leading-snug">${m.text}</p>
-      <p class="bl mt-4 h-6 text-lg text-amber-300 tracking-widest uppercase">breathe in</p>
-      <p class="after max-w-md mt-6 text-xl text-white/80 opacity-0">${m.after}</p>${num}`;
-  } else {
-    d.innerHTML = `<img class="deco w-14 h-14 mb-8 opacity-90" alt="" src="${SPR_URL[i % 3]}">
-      <p class="ctext max-w-md text-2xl sm:text-4xl font-bold leading-snug">${m}</p>${num}`;
-  }
-  cardsEl.appendChild(d);
-});
-document.getElementById('fImg').src = SPR_URL[0];
-
-/* =============== bursts =============== */
-const burstEl = document.getElementById('burst');
-function burst(x, y, n = 10) {
-  for (let i = 0; i < n; i++) {
-    const el = document.createElement('img');
-    el.src = SPR_URL[(Math.random() * 3) | 0];
-    const size = 28 + Math.random() * 40;
-    el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
-    burstEl.appendChild(el);
-    const ang = Math.random() * 6.28, dist = 60 + Math.random() * 160;
-    gsap.fromTo(el, { scale: 0, rotation: 0, opacity: 1 }, {
-      scale: 1, x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 40, rotation: (Math.random() - .5) * 540,
-      duration: 1.1, ease: 'back.out(1.6)',
-      onComplete: () => gsap.to(el, { opacity: 0, y: '+=80', duration: 0.9, ease: 'power1.in', onComplete: () => el.remove() })
+  function playChord(ns){
+    if (!AC) return; const t = AC.currentTime;
+    ns.forEach((f, k) => {
+      const o = AC.createOscillator(); o.type = k%2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (Math.random()-.5)*10;
+      const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t+2); g.gain.linearRampToValueAtTime(.0001, t+7.2);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t+7.5);
     });
   }
-}
-document.getElementById('finale').addEventListener('pointerdown', e => burst(e.clientX, e.clientY));
-
-/* =============== scroll choreography =============== */
-function setup() {
-  layoutName();
-
-  // intro
-  gsap.timeline()
-    .to(st, { prog: 1, duration: 3.8, ease: 'power2.out' }, 0)
-    .to(st, { line: 1, duration: 1.8, ease: 'power2.out' }, 1.8)
-    .from('#title > *', { y: 22, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.25 }, 0.3)
-    .from('#hint', { opacity: 0, duration: 1 }, 3);
-
-  // hero -> shrink bouquet, fade title
-  gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
-    .to('#title', { opacity: 0, y: -40, ease: 'none' }, 0)
-    .to('#hint', { opacity: 0, ease: 'none' }, 0)
-    .to(st, { scale: 0.7, cyF: 0.36, ease: 'none' }, 0);
-
-  // spin + captions
-  const caps = gsap.utils.toArray('.scap');
-  const sp = gsap.timeline({ scrollTrigger: { trigger: '#spin', start: 'top top', end: 'bottom bottom', scrub: 0.6,
-    onLeave: () => st.bqOn = false, onEnterBack: () => st.bqOn = true } });
-  sp.to(st, { spin: Math.PI * 2, duration: caps.length * 1.2, ease: 'none' }, 0);
-  caps.forEach((c, i) => {
-    const t0 = i * 1.2;
-    sp.fromTo(c, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, t0 + 0.05);
-    if (i < caps.length - 1) sp.to(c, { opacity: 0, y: -16, duration: 0.3 }, t0 + 0.9);
+  const PENTA = [523.25,587.33,659.25,783.99,880,1046.5,1318.5];
+  function chime(i){
+    if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = PENTA[i % PENTA.length];
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+2.4);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t+2.5);
+  }
+  $('mute').addEventListener('click', () => {
+    muted = !muted; $('ico-on').style.display = muted ? 'none' : ''; $('ico-off').style.display = muted ? '' : 'none';
+    if (master) master.gain.setTargetAtTime(muted ? 0 : .6, AC.currentTime, .25);
   });
+  document.addEventListener('visibilitychange', () => { if (!AC) return; document.hidden ? AC.suspend() : AC.resume(); });
 
-  // name
-  const nt = gsap.timeline({ scrollTrigger: { trigger: '#name', start: 'top bottom', end: 'bottom bottom', scrub: 0.6,
-    onToggle: s => st.nameOn = s.isActive } });
-  nt.to({}, { duration: 0.4 }, 0)
-    .fromTo('#nIntro', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.5)
-    .to(st, { bloom: 1, duration: 2.6, ease: 'none' }, 0.9)
-    .fromTo('#nOutro', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 3.3)
-    .to({}, { duration: 0.5 });
+  /* ---------- the film: everything is a function of film time t ---------- */
+  const END = 84;
+  const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3-2*x);
+  function kf(arr, t){
+    if (t <= arr[0][0]) return arr[0][1];
+    for (let i=1; i<arr.length; i++) if (t <= arr[i][0]){ const [t0,v0] = arr[i-1], [t1,v1] = arr[i]; return v0 + (v1-v0)*sm((t-t0)/(t1-t0)); }
+    return arr[arr.length-1][1];
+  }
+  const TL = {
+    grow:  [[0,0],[10,.30],[22,.44],[26,.56],[29,.60],[34,.66],[39,.72],[44,.80],[49,.88],[54,1]],
+    bloom: [[0,0],[26,0],[29,.12],[34,.26],[39,.42],[44,.58],[49,.74],[54,.92],[60,1]],
+    zoom:  [[0,1],[18,1],[30,1.1],[48,1.08],[58,.98],[66,.94],[84,.94]],
+    sun:   [[0,0],[18,.04],[24,.35],[30,.6],[42,.8],[56,1]],
+    rain:  [[0,0],[8,0],[11,.85],[18,.85],[23,0]],
+    fire:  [[0,.12],[24,.3],[50,.8],[60,1]],
+    grass: [[0,0],[14,1]]
+  };
+  const PAN = -0.114;     // fraction of the visible height, keeps the head high and the ground above the captions
+  const CAPS = [
+    {s:1.5,  e:7.5,  text:'Every life has its dark nights.'},
+    {s:8.5,  e:14.5, text:'And some days feel like pure rain.'},
+    {s:15.5, e:22,   text:'I cannot stop every storm. But I can stand beside you in all of them.'},
+    {s:23,   e:28.5, text:'And when morning comes, I want to be your sunshine.'},
+    {s:29.5, e:34,   tag:'Little effort 01', text:'A good morning, before anything else.'},
+    {s:34.5, e:39,   tag:'Little effort 02', text:'Your favourite food, even on my tired days.'},
+    {s:39.5, e:44,   tag:'Little effort 03', text:'Your worries shared, so you never carry them alone.'},
+    {s:44.5, e:49,   tag:'Little effort 04', text:'Your silly stories, heard like they matter. Because they do.'},
+    {s:49.5, e:54.5, tag:'Little effort 05', text:'Your dreams, held like they are my own.'},
+    {s:56,   e:62.5, text:'Look what grows when someone is loved well.'},
+    {s:63.5, e:70,   text:'I will make you feel cherished, every single day.'},
+    {s:71,   e:1e9,  big:true, text:'The way I will love you, no one else ever will.'}
+  ];
+  const EVENTS = [ [29.2,0],[34.2,1],[39.2,2],[44.2,3],[49.2,4],[54,5],[71,6] ];
+  let ft = 0, lastFt = 0, state = 'intro', curCap = -2, capTimer = 0, holdT = 0; const BQ_DUR = 52;
 
-  // cards
-  gsap.utils.toArray('.card').forEach(card => {
-    gsap.from(card.querySelector('.ctext'), { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 60%', toggleActions: 'play none none reverse' } });
-    gsap.from(card.querySelector('.deco'), { scale: 0, rotation: -180, duration: 1.2, ease: 'back.out(1.7)', scrollTrigger: { trigger: card, start: 'top 65%', toggleActions: 'play none none reverse' } });
-    gsap.to(card.querySelector('.deco'), { rotation: '+=360', duration: 24, ease: 'none', repeat: -1 });
-  });
+  function setCaption(i){
+    const cap = $('cap'); clearTimeout(capTimer); cap.classList.add('off');
+    capTimer = setTimeout(() => {
+      if (i >= 0){
+        $('ctag').textContent = CAPS[i].tag || ''; const t = $('ctext'); t.textContent = CAPS[i].text; t.classList.toggle('big', !!CAPS[i].big);
+        cap.classList.remove('off');
+      }
+    }, i === -1 || curCap === -2 ? 80 : 700);
+  }
+  function pulse(k){
+    U.uWave.value = 0; wave = 0; twistKick = 1.8;
+    chime(k); if (k === 5){ setTimeout(() => chime(3), 280); setTimeout(() => chime(5), 560); setTimeout(() => chime(6), 900); }
+  }
+  let wave = 2, twistKick = 0, T = 0;
 
-  // breathing card
-  const bc = document.querySelector('.breath');
-  if (bc) {
-    const bl = bc.parentElement.querySelector('.bl'), af = bc.parentElement.querySelector('.after');
-    const bt = gsap.timeline({ repeat: -1, paused: true });
-    bt.call(() => bl.textContent = 'breathe in').to(bc, { scale: 1.6, duration: 4, ease: 'sine.inOut' })
-      .to({}, { duration: 1 })
-      .call(() => bl.textContent = 'breathe out').to(bc, { scale: 1, duration: 6, ease: 'sine.inOut' });
-    ScrollTrigger.create({ trigger: bc.parentElement, start: 'top 60%', end: 'bottom 40%',
-      onToggle: s => { s.isActive ? bt.play() : bt.pause(); gsap.to(af, { opacity: s.isActive ? 1 : 0, duration: 1.5, delay: s.isActive ? 6 : 0 }); } });
+  function applyFilm(t){
+    // main flower and the garden
+    main.set(kf(TL.grow,t), kf(TL.bloom,t));
+    smalls.forEach(f => {
+      const g = sm((t - f.ts)/9), b = sm((t - f.ts - 6)/12);
+      f.set(g, b);
+    });
+    grassU.uGrow.value = kf(TL.grass, t);
+    U.uRain.value = kf(TL.rain, t); U.uFire.value = kf(TL.fire, t);
+    const sun = kf(TL.sun, t);
+    $('dawn').style.opacity = sun; $('rays').style.opacity = sun*.85;
+
+    // captions
+    let idx = -1; for (let i=0; i<CAPS.length; i++) if (t >= CAPS[i].s && t < CAPS[i].e) idx = i;
+    if (idx !== curCap){ setCaption(idx); curCap = idx; }
+    $('bar').style.width = (Math.min(1, t/END)*100) + '%';
+    $('fsign').classList.toggle('on', t >= 77); $('fbtns').classList.toggle('on', t >= 80);
+    $('tick').classList.toggle('off', t < 24);
+    return kf(TL.zoom, t);
   }
 
-  // finale
-  gsap.from('#finale > *', { y: 40, opacity: 0, stagger: 0.15, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#finale', start: 'top 60%', toggleActions: 'play none none reverse' } });
-  ScrollTrigger.create({ trigger: '#finale', start: 'top 40%', once: true, onEnter: () => { burst(innerWidth * 0.3, innerHeight * 0.5, 8); setTimeout(() => burst(innerWidth * 0.7, innerHeight * 0.45, 8), 350); } });
+  /* ---------- begin / replay / share ---------- */
+  $('begin').addEventListener('click', () => {
+    $('intro').classList.add('gone'); audioStart(); state = 'playing'; ft = lastFt = 0;
+    setTimeout(buildBouquet, 2500);
+  });
+  function replay(){
+    holdT = 0; ft = lastFt = 0; state = 'playing'; curCap = -2; curBq = -2; lastP = 0; setCaption(-1);
+    $('bqend').classList.remove('on'); $('bq').classList.add('off');
+  }
+  $('again').addEventListener('click', replay); $('again2').addEventListener('click', replay);
+  /* ---------- note to Abhinav ---------- */
+  const SPARKS = [
+    ['q','What was the first moment that made you smile?'],
+    ['q','Which little effort of his did you notice the most?'],
+    ['q','What do you want to tell him that you never say out loud?'],
+    ['q','What does he make you feel on a normal Tuesday?'],
+    ['q','What is one thing you want to do with him very soon?'],
+    ['s','That was the sweetest thing anyone has ever made for me.'],
+    ['s','You make my ordinary days feel like bloom season.'],
+    ['s','I want to watch sunflowers bloom with you, forever.'],
+    ['s','You are my favourite person and my safest place.'],
+    ['s','I am smiling like a fool right now. Blame you.']
+  ];
+  const ta = $('ta'); let noteOpen = false, sparkAt = 0;
+  const MIN = 30;
+  function showSparks(){
+    const box = $('ideas'); box.classList.add('fade');
+    setTimeout(() => {
+      box.innerHTML = '';
+      for (let i=0; i<3; i++){ const [k, t] = SPARKS[(sparkAt + i*3) % SPARKS.length]; const d = document.createElement('div'); d.className = 'idea' + (k === 'q' ? ' q' : ''); d.textContent = t; box.appendChild(d); }
+      sparkAt = (sparkAt + 1) % SPARKS.length; box.classList.remove('fade');
+    }, 250);
+  }
+  const count = () => { const n = ta.value.trim().length; $('cn').textContent = n; $('cnt').style.color = n >= MIN ? 'var(--gold)' : ''; };
+  ta.addEventListener('input', () => { count(); $('nhint').textContent = ''; });
+  showSparks(); $('nmore').addEventListener('click', showSparks);
+  const openNote = () => { noteOpen = true; $('note').classList.add('on'); };
+  const closeNote = () => { noteOpen = false; $('note').classList.remove('on'); ta.blur(); };
+  $('share').addEventListener('click', openNote); $('share2').addEventListener('click', openNote);
+  $('nclose').addEventListener('click', closeNote); 
+  if (window.visualViewport){ const vv = window.visualViewport; const fit = () => document.documentElement.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
+  async function sendNote(asFile){
+    const body = ta.value.trim(), hint = m => { $('nhint').textContent = m; };
+    if (body.length < MIN){ hint('Write a little more in your own words. He will treasure it. (' + body.length + '/' + MIN + ')'); ta.focus(); return; }
+    const text = body + '\n\n- Mahiii';
+    try {
+      if (asFile){
+        const f = new File([text], 'note-for-abhinav.txt', {type:'text/plain'});
+        if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'A note for Abhinav'}); return; }
+        const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = 'note-for-abhinav.txt'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 4000); hint('Saved as note-for-abhinav.txt. Send it to him.'); return;
+      }
+      if (navigator.share){ await navigator.share({text}); return; }
+      await navigator.clipboard.writeText(text); hint('Copied. Paste it to Abhinav.');
+    } catch (e) { /* share sheet closed */ }
+  }
+  $('nsend').addEventListener('click', () => sendNote(false)); $('nfile').addEventListener('click', () => sendNote(true));
+
+  /* ---------- language ticker ---------- */
+  let tickIdx = 0, tickAt = 0;
+  function tickStep(){
+    const shown = Math.max(1, Math.round(Math.min(1, main.grow*1.1 + .1)*NL));
+    tickIdx = (tickIdx + 1 + ((Math.random()*3)|0)) % shown;
+    const el = $('tick'); el.style.opacity = 0;
+    setTimeout(() => { $('tl').textContent = PHRASES[tickIdx][0]; $('tt').textContent = PHRASES[tickIdx][1]; el.style.opacity = ''; }, 380);
+  }
+
+  window.__sf = { get bq(){ return bq; }, unlock(){ ft = lastFt = END; state = 'ended'; holdT = 0; $('intro').classList.add('gone'); }, hold(v){ holdT = v; }, setT(t){ ft = lastFt = t; state = 'test'; $('intro').classList.add('gone'); },
+    get t(){ return ft; }, TOTAL, END };
+
+  /* ---------- main loop ---------- */
+  const tmp = new THREE.Vector3(), color0 = new THREE.Color();
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    if (state === 'playing'){ ft += dt; if (ft >= END){ ft = END; state = 'ended'; } }
+    if (state === 'playing' || state === 'ended' || state === 'test'){
+      for (const [et, k] of EVENTS) if (lastFt < et && ft >= et) pulse(k);
+    }
+    lastFt = ft;
+
+    const zoomFilm = applyFilm(ft);
+    if (wave < 2) wave += dt/2.4; U.uWave.value = wave; U.uTime.value = T;
+    twistKick *= Math.exp(-dt*1.4);
+    dragYaw *= Math.exp(-dt*.7); dragPitch *= Math.exp(-dt*.7);
+    userZoom += (userZoomT - userZoom)*(1 - Math.exp(-dt*6));
+
+    const zoom = zoomFilm*userZoom, headY = Hv*.15, camY = headY*(1 - 1/zoom) + PAN*Hv;
+    camera.position.set(0, camY, baseDist/zoom); camera.lookAt(0, camY, 0);
+    plant.position.set(0, headY, 0);
+    plant.rotation.set(-.10 + Math.sin(T*.27)*.05 + dragPitch, Math.sin(T*.35)*.20 + dragYaw, 0, 'YXZ');
+    flowers.forEach((f, i) => {
+      f.twist += (i === 0 ? .02 : f.twistSpd)*dt + twistKick*dt*(i === 0 ? 1.4 : .5);
+      f.spin.rotation.z = f.twist;
+      if (i) f.headG.rotation.x = Math.sin(T*.6 + i)*.04;
+    });
+
+    // keep the sun rays and glow centred on the big flower head
+    tmp.set(0,0,0).applyMatrix4(plant.matrixWorld).project(camera);
+    const root = document.documentElement.style;
+    root.setProperty('--hx', ((tmp.x*.5 + .5)*100) + 'vw'); root.setProperty('--hy', ((1 - (tmp.y*.5 + .5))*100) + 'vh');
+
+    let n = 0; for (const f of flowers) n += f.countAt(f.grow);
+    $('hs').textContent = n.toLocaleString('en-US');
+    $('hl').textContent = Math.min(NL, Math.round(Math.min(1, main.grow*1.12)*NL));
+    if (T - tickAt > 1.8 && ft >= 24 && !document.hidden){ tickAt = T; tickStep(); }
+
+    // after the film: hold on the last frame, fade out, then the bouquet builds by itself
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    if (state === 'ended' && !noteOpen) holdT += dt;
+    const h = holdT, FADE_UI = clamp01((h - 5)/1.5);
+    const veil = h < 7 ? clamp01((h - 5)/2) : 1 - clamp01((h - 7)/2);
+    $('veil').style.opacity = veil;
+    const ui = 1 - FADE_UI;
+    ['cap','bar'].forEach(id => $(id).style.opacity = ui); document.querySelector('.hud').style.opacity = ui*.9; $('top').style.opacity = ui;
+    if (h > 3 && !bq.built) buildBouquet();
+    const inBq = h >= 7;
+    const bqOp = clamp01((h - 8)/1.5);
+    $('bq').style.opacity = bqOp; $('bqprog').style.opacity = bqOp;
+    if (inBq){
+      const p = clamp01((h - 8)/BQ_DUR);
+      updateBq(p);
+      bq.flowers.forEach(f => { f.spin.rotation.z += f.spinV*dt; });
+      bq.group.rotation.y = Math.sin(T*.4)*.10 + dragYaw*.6;
+      camera.position.set(0, 0, baseDist); camera.lookAt(0, 0, 0);
+      root.setProperty('--hx', '50vw'); root.setProperty('--hy', '52vh');
+      $('dawn').style.opacity = 1; $('rays').style.opacity = .6;
+      renderer.render(scene2, camera);
+    } else {
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
-setup();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutName(); ScrollTrigger.refresh(); });
 </script>
 </body>
 </html>
